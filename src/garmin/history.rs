@@ -21,6 +21,14 @@ enum Stage {
 #[derive(Clone, Serialize, Deserialize)]
 pub(crate) struct Job {
     stage: Stage,
+    #[serde(default)]
+    training_only: bool,
+    #[serde(default)]
+    calendar_scan: bool,
+    #[serde(default)]
+    training_found: usize,
+    #[serde(default)]
+    last_full: Option<(Date, u64)>,
     days: u64,
     end: Date,
     upper: Date,
@@ -40,6 +48,10 @@ impl Job {
     fn new(end: Date, upper: Date, days: u64, device: &str) -> Self {
         let mut job = Self {
             stage: Stage::Activities,
+            training_only: false,
+            calendar_scan: false,
+            training_found: 0,
+            last_full: None,
             days,
             end,
             upper,
@@ -66,6 +78,72 @@ impl Job {
             job.ready();
         }
         job
+    }
+    fn full_window(&self) -> Option<(Date, u64)> {
+        if self.training_only {
+            self.last_full
+        } else {
+            Some((self.end, self.days))
+        }
+    }
+    async fn training_window(&mut self, app: &App) -> Result<()> {
+        let until =
+            (self.end.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp() + 86400) * 1_000_000_000;
+        let mut first = self.end;
+        if self.days == 0 {
+            for table in [
+                "dailystats",
+                "activitysummary",
+                "racepredictions",
+                "supplement",
+                "vo2_max",
+            ] {
+                let rows = app.read(table, 0, until).await?;
+                if let Some(t) = rows
+                    .iter()
+                    .filter_map(|row| row.first()?.as_i64())
+                    .filter(|t| *t > 0)
+                    .min()
+                {
+                    first = first.min(
+                        chrono::DateTime::from_timestamp_nanos(t)
+                            .with_timezone(&Amsterdam)
+                            .date_naive(),
+                    );
+                }
+            }
+        } else {
+            first = self
+                .end
+                .checked_sub_days(Days::new(self.days - 1))
+                .unwrap_or(EPOCH)
+                .max(EPOCH);
+        }
+        let start = first
+            .and_hms_opt(0, 0, 0)
+            .unwrap()
+            .and_utc()
+            .timestamp_nanos_opt()
+            .context("invalid start")?;
+        let rows = app.read("supplement", start, until).await?;
+        self.missing_training(first, rows, app.cols("supplement"));
+        Ok(())
+    }
+    fn missing_training(&mut self, first: Date, training: Vec<Row>, cols: &[V]) {
+        self.training_only = true;
+        self.calendar_scan = true;
+        // Training can exist on days without activity or wellness summaries.
+        self.dates = first.iter_days().take_while(|d| *d <= self.end).collect();
+        let measurement = ix(cols, "measurement");
+        for r in training {
+            if measurement.and_then(|i| r.get(i)).and_then(V::as_str) == Some("training")
+                && let Some(t) = r.first().and_then(V::as_i64)
+            {
+                self.dates
+                    .remove(&chrono::DateTime::from_timestamp_nanos(t).date_naive());
+            }
+        }
+        self.ready();
     }
     fn ready(&mut self) {
         self.stage = if self.dates.is_empty() {
@@ -102,7 +180,7 @@ impl Job {
             Stage::Complete => None,
             _ => Some(self.through),
         };
-        json!({"phase":phase,"paused":self.paused,"days":self.days,"end":self.end,"processed":self.processed,"total":total,"activities":self.activities,"current":current,"eta":eta,"retry":if self.done(){0}else{self.retry.max(cooldown().saturating_mul(1000))}})
+        json!({"trainingOnly":self.training_only,"trainingFound":self.training_found,"phase":phase,"paused":self.paused,"days":self.days,"end":self.end,"processed":self.processed,"total":total,"activities":self.activities,"current":current,"eta":eta,"retry":if self.done(){0}else{self.retry.max(cooldown().saturating_mul(1000))}})
     }
     fn persist(&self) -> Result<()> {
         let path = format!("{FILE_JOB}.tmp");
@@ -239,6 +317,18 @@ impl Job {
             Stage::Days => {
                 let start = std::time::Instant::now();
                 let day = self.dates.last().context("empty import queue")?.to_string();
+                if self.training_only {
+                    ensure!(!client.personal(), "Garmin login required");
+                    let mut batch = Batch::new();
+                    client.training(&day, &mut batch).await?;
+                    let found = !batch.is_empty();
+                    client.app.save(batch, &self.device).await?;
+                    self.record(0, start.elapsed().as_millis() as u64);
+                    if found {
+                        self.training_found += 1;
+                    }
+                    return Ok(());
+                }
                 if client.personal() {
                     self.user = Some("personal".into())
                 } else if self.user.is_none() {
@@ -306,7 +396,7 @@ pub(crate) async fn command(
     let mut slot = app.history.lock().await;
     let conflict = StatusCode::CONFLICT;
     let mut job = match body["action"].as_str() {
-        Some("start") => {
+        Some("start" | "training") => {
             let last = fs::read_to_string(CHECKPOINT)
                 .ok()
                 .and_then(|s| s.parse::<i64>().ok())
@@ -320,27 +410,33 @@ pub(crate) async fn command(
                 .as_u64()
                 .filter(|n| *n <= 36500)
                 .ok_or(StatusCode::BAD_REQUEST)?;
-            let mut upper = end;
-            if let Some(prev) = slot.as_ref() {
-                if !prev.done() {
+            if slot.as_ref().is_some_and(|j| !j.done()) {
+                return Err(conflict);
+            }
+            let full = slot.as_ref().and_then(Job::full_window);
+            let device = slot.as_ref().map(|j| j.device.as_str()).unwrap_or("Garmin");
+            if body["action"] == "training" {
+                if personal::saved() || !std::path::Path::new(FILE).is_file() {
                     return Err(conflict);
                 }
-                if prev.days > 0 {
-                    upper = prev
-                        .end
-                        .checked_sub_days(Days::new(prev.days))
-                        .ok_or(conflict)?;
+                let mut j = Job::new(end, end, days, device);
+                j.last_full = full;
+                j.training_window(&app)
+                    .await
+                    .map_err(|_| StatusCode::BAD_GATEWAY)?;
+                j
+            } else {
+                let mut upper = end;
+                if let Some((previous, span)) = full
+                    && span > 0
+                {
+                    upper = previous.checked_sub_days(Days::new(span)).ok_or(conflict)?;
                     if days > 0 && end - Days::new(days - 1) > upper {
                         return Err(conflict);
                     }
                 }
+                Job::new(end, upper, days, device)
             }
-            Job::new(
-                end,
-                upper,
-                days,
-                slot.as_ref().map(|j| j.device.as_str()).unwrap_or("Garmin"),
-            )
         }
         Some("pause" | "resume") => {
             let mut j = slot.as_ref().filter(|j| !j.done()).ok_or(conflict)?.clone();
@@ -380,8 +476,18 @@ pub(super) async fn tick(app: &App) -> Result<bool> {
         app,
         auth: personal::active()?,
     };
+    // Older training-only queues considered only dates with a wellness row.
+    // Rebuild once on resume, excluding everything already saved.
+    if job.training_only && !job.calendar_scan {
+        job.training_window(app).await?;
+        job.processed = job.training_found;
+    }
     let mut next = job.clone();
-    match next.advance(&mut client).await {
+    match if next.done() {
+        Ok(())
+    } else {
+        next.advance(&mut client).await
+    } {
         Ok(()) => {
             job = next;
             job.retry = 0;
@@ -405,6 +511,32 @@ mod tests {
         s.parse().unwrap()
     }
 
+    #[test]
+    fn training_only_includes_gaps_and_skips_stored_scores() {
+        let end = date("2026-12-29");
+        let mut job = Job::new(end, end, 90, "demo");
+        job.last_full = Some((end, 14));
+        let row = |s: &str, m: &str| vec![json!(ms(&json!(s)) * 1_000_000), json!(m)];
+        let cols = vec![json!(["time"]), json!(["measurement"])];
+        job.missing_training(
+            date("2026-10-01"),
+            vec![
+                row("2026-12-29T00:00:00Z", "training"),
+                row("2026-10-01T00:00:00Z", "weight"),
+            ],
+            &cols,
+        );
+        assert_eq!(job.report()["current"], "2026-12-28");
+        assert_eq!(job.dates.len(), 89);
+        assert!(job.dates.contains(&date("2026-10-01")));
+        let mut resumed: Job = serde_json::from_value(json!(job)).unwrap();
+        assert!(resumed.calendar_scan);
+        while !resumed.done() {
+            resumed.record(0, 100);
+        }
+        assert_eq!(resumed.full_window(), Some((end, 14)));
+        assert!(resumed.training_only && resumed.done());
+    }
     #[test]
     fn extension_and_restart() {
         let end = date("2024-03-02");

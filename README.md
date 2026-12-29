@@ -2,9 +2,9 @@
 
 Explore your Garmin Connect data in a self-hosted dashboard. Follow sleep and recovery, compare two runs at the same kilometre and see how your training changes from month to month.
 
-One Docker container runs the Rust sync service, SVG dashboard and embedded [BreakTest DB](https://github.com/Breaking-IT/breaktest-db). One volume holds your history and sign-in session. Each installation supports one Garmin account.
+One Docker container runs the Rust sync service, SVG dashboard and embedded [BreakTest DB](https://github.com/Breaking-IT/breaktest-db). One volume holds your history and sign-in session. Each installation supports one Garmin account. Optional built-in chat and a read-only MCP server let you explore your history in plain language.
 
-[Install](#install-with-docker) · [Choose a sync method](#choosing-a-sync-method) · [Import history](#importing-history) · [Screenshots](#dashboard-tour) · [Upgrade](#storage-and-upgrades)
+[Install](#install-with-docker) · [Choose a sync method](#choosing-a-sync-method) · [Import history](#importing-history) · [AI and MCP](#ai-chat-and-mcp) · [Screenshots](#dashboard-tour) · [Upgrade](#storage-and-upgrades)
 
 ![Health overview with steps, resting heart rate, sleep, training readiness and recent activities](docs/overview.png)
 
@@ -48,6 +48,8 @@ The latest upload appears first. **All data** looks for available dates using Ga
 
 The wizard and **Config → Sync** show discovery progress, then completed days, percentage, activity count, the date being imported and an estimated time remaining. You can close the browser. The service saves its place after each day and resumes after a restart. **Pause import** leaves live polling on. Disabling polling pauses both.
 
+For older installations with missing training metrics, select an import range under **Config → Sync → History** and click **Fill missing training days**. This uses Garmin login to check only dates missing a training record, newest first. All data checks each calendar date back to the earliest local activity, wellness or training record, including days without a wellness summary. It skips workouts and leaves the regular import range unchanged. Some devices or dates may have no scores.
+
 To extend a completed import, open **Config → Sync**, choose a longer range and click **Import more history**. No new sign-in is needed. When upgrading from a version without a saved import range, the service can recheck existing dates and merge the results.
 
 ## Dashboard tour
@@ -71,6 +73,61 @@ Group activity counts and distance by day, week or month. Select **Only** beside
 Choose a date or select a point on a trend chart to open that night. Compare sleep stages with overnight heart rate, HRV, oxygen saturation and movement. Peak HRV is the highest five-minute reading during the sleep session.
 
 ![Sleep dashboard with sleep stages, overnight heart rate, HRV and movement](docs/sleep.png)
+
+## AI chat and MCP
+
+Ask a question beside your charts or connect an assistant you already use. Both options read the embedded database and start disabled. You can enable either one independently under **Config → AI**.
+
+| Choose | What you need | What you can do |
+| --- | --- | --- |
+| **Built-in AI** | A cloud or local model with tool calling | Ask follow-up questions in the dashboard, inspect data queries and enlarge SVG charts. |
+| **MCP** | An MCP client and a dashboard-issued bearer token | Query the same records from Claude Code, Codex or another compatible client without configuring a built-in model. |
+
+![Garmin overview beside a docked chat showing an SVG bar chart of seven daily step totals with the busiest day highlighted](docs/ai-chat.png)
+
+*The example uses simulated records and a scripted reply. Try asking “Chart my daily steps for the last seven days as an SVG and highlight my busiest day.”*
+
+Both interfaces use the four read-only tools below. They cannot change Garmin records, start a sync or run arbitrary commands.
+
+**Before enabling either option**, restrict access to the dashboard. Anyone who can access Config can manage AI connections and issue MCP tokens. Use localhost or HTTPS. Treat the volume and backups as sensitive. The server encrypts the provider credential and stores its encryption key separately in the same private session directory.
+
+### Built-in AI
+
+1. In **Built-in AI**, choose OpenAI, Anthropic, Google Gemini, OpenRouter, Azure OpenAI or an OpenAI-compatible endpoint. The link next to **API key** opens the selected provider’s key management page. Enter the provider key and select **Find models**.
+2. Type in **Model** to search or enter an exact ID. Dated suggestions appear newest first. Direct OpenAI connections use the Responses API with storage disabled. Choose a model with tool calling. Adjust reasoning effort and fast mode where available. Provider support and costs vary.
+3. Choose **Review connection → Test and save**. The test requests a tool call without sending health records. A failed test leaves the previous connection active.
+4. Close Config and open the chat bubble at the bottom right. Try “Compare my last two rides” or ask about the selected workout on **Activities**. Expand **Data queries** under an answer to check which records the model used.
+
+Chat displays Markdown tables, lists and code. Models can also return static SVG charts. Select a chart to enlarge it. For best results, ask for a fenced `svg` block with a title, labelled axes and units. The viewer supports basic shapes and text and blocks scripts, external images and embedded HTML.
+
+Use **Dock to right** in the chat header to place chat beside the charts on screens at least 960 pixels wide. Drag the divider to adjust the width, or drag the upper-left corner of the floating window to resize it. Double-click the handle to reset its size. Your browser remembers the layout.
+
+To switch models, select **Change model** on the current connection. Choose a model and select **Test and save**. The server reuses the saved key and keeps the previous model if the test fails.
+
+The configured model receives questions, recent conversation context, the selected workout ID when applicable, and requested tool results. The conversation lives in the current page until you reload or choose **New chat**. The provider may retain messages and charge for usage. Verify important conclusions against the charts. **Disable chat** removes the saved provider connection.
+
+For **Azure OpenAI**, open your resource in the Azure portal and choose **Keys and Endpoint**. Enter the resource URL and key, then use your deployment name as the model ID.
+
+For a local model, choose **OpenAI-compatible**. The default endpoint is `http://host.docker.internal:11434/v1`. Its server must be reachable from Docker and support tool calls. The provider key is optional for compatible endpoints. For another trusted endpoint, set `AI_ALLOWED_BASE_URLS` to an exact base URL or comma-separated list in the Compose `.env` file and recreate the container. Docker run users on Linux can add `--add-host host.docker.internal:host-gateway` and pass the variable with `-e`.
+
+### External MCP clients
+
+Open **Config → AI → MCP → Enable MCP**. Configure a native Streamable HTTP client with the displayed `/api/mcp` URL and the `Authorization: Bearer <token>` header. The dashboard shows the token once. Save it in your client's credential store. It lasts 90 days. Rotating or revoking the token blocks the old token immediately. This endpoint accepts server-to-server POST requests and rejects browser Origin headers. No provider connection is required.
+
+For a private dashboard, expand **Claude Code**, **Codex CLI and desktop** or **ChatGPT** under **Config → AI → MCP**. The first two provide Bash commands for the current host. Use a URL reachable from the client over HTTPS, a VPN or localhost with SSH forwarding. [Claude Code](https://code.claude.com/docs/en/mcp) saves the bearer header in user settings. [Codex](https://developers.openai.com/codex/mcp) reads `GARMIN_MCP_TOKEN` from its launch environment. Start a fresh session and check `/mcp`.
+
+[ChatGPT](https://help.openai.com/en/articles/12584461) needs a [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) for private hosts on supported workspaces. Use a restricted proxy to supply the Garmin authorization header on the private side. Limit the connector to the intended user and keep the dashboard private.
+
+### Read-only tools
+
+| Tool | Purpose |
+| --- | --- |
+| `list_metrics` | Find available series, metric names, time zone and units. |
+| `list_activities` | Filter activity history by sport or ID. Get totals by day, week, month or year, or page through sessions. |
+| `compare_activities` | Compare two IDs and calculate differences. |
+| `get_metrics` | Read summaries, time buckets or raw samples, including laps and workout measurements. |
+
+Dates are inclusive Europe/Amsterdam dates. Daily metrics and activities can span the full history. Request continuous readings in windows of up to 31 days and workout readings in windows of up to three days. Follow the returned offset for longer result lists. The tools omit GPS coordinates, activity names, free-text notes and credentials. Individual readings and workout times can still be sensitive.
 
 ## Privacy and configuration
 

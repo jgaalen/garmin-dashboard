@@ -310,6 +310,43 @@
       flex-wrap: wrap;
       margin-top: 8px;
     }
+    #trainingCoverage {
+      margin-top: 7px;
+      white-space: normal;
+      text-align: left;
+    }
+    .plotHead {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .plotHead h3 {
+      margin-right: auto;
+    }
+    .plotHead .legend {
+      margin: 0;
+      gap: 10px;
+    }
+    .plotHead .legend span {
+      white-space: nowrap;
+    }
+    @container dashboard (max-width: 600px) {
+      .plotHead .legend {
+        order: 2;
+        width: 100%;
+      }
+    }
+    .plotHead small {
+      font-variant-numeric: tabular-nums;
+    }
+    .plot .wakeMarker {
+      pointer-events: none;
+    }
+    .plot .wakeMarker text {
+      font-size: 10px;
+      paint-order: stroke;
+      stroke: var(--card);
+      stroke-width: 3px;
+    }
     .legend i {
       display: inline-block;
       border-radius: 3px;
@@ -496,7 +533,7 @@
     .meters {
       margin-top: 18px;
     }
-    @media (max-width: 1050px) {
+    @container dashboard (max-width: 1050px) {
       nav {
         gap: 16px;
       }
@@ -523,7 +560,7 @@
         font-size: 26px;
       }
     }
-    @media (max-width: 880px) {
+    @container dashboard (max-width: 880px) {
       .wrap {
         flex-wrap: wrap;
         gap: 0;
@@ -561,7 +598,7 @@
         margin-top: 18px;
       }
     }
-    @media (max-width: 710px) {
+    @container dashboard (max-width: 710px) {
       article,
       .s4,
       .s8 {
@@ -661,12 +698,12 @@
     .graphTip.flip {
       transform: translateX(-100%);
     }
-    @media (max-width: 880px) {
+    @container dashboard (max-width: 880px) {
       #activityTools {
         top: 94px;
       }
     }
-    @media (max-width: 710px) {
+    @container dashboard (max-width: 710px) {
       #activityTools {
         position: static;
       }
@@ -818,7 +855,7 @@
     #activityTools {
       top: var(--headerH, 69px);
     }
-    @media (max-width: 1300px) {
+    @container dashboard (max-width: 1300px) {
       nav {
         gap: 15px;
       }
@@ -826,7 +863,7 @@
         padding: 0 9px;
       }
     }
-    @media (max-width: 1170px) {
+    @container dashboard (max-width: 1170px) {
       .wrap {
         flex-wrap: wrap;
         gap: 0;
@@ -843,7 +880,7 @@
         height: 46px;
       }
     }
-    @media (max-width: 500px) {
+    @container dashboard (max-width: 500px) {
       #period {
         gap: 5px;
       }
@@ -870,7 +907,7 @@
         gap: 17px;
       }
     }
-    @media (max-width: 355px) {
+    @container dashboard (max-width: 355px) {
       #period .seg button {
         padding: 0 5px;
       }
@@ -1094,7 +1131,7 @@
     .appearance button:hover:not([aria-pressed="true"]) {
       background: var(--subtle);
     }
-    @media (max-width: 750px) {
+    @container dashboard (max-width: 750px) {
       .appearance {
         gap: 5px;
       }
@@ -1107,7 +1144,7 @@
         font-size: 10px;
       }
     }
-    @media (max-width: 540px) {
+    @container dashboard (max-width: 540px) {
       .head {
         gap: 8px;
         align-items: flex-start;
@@ -1247,18 +1284,46 @@
       color: var(--fg);
     }
     @supports (appearance: base-select) {
-      .trainingFilters select,
-      .trainingFilters select::picker(select) {
+      :is(
+        .trainingFilters select,
+        #preferences select,
+        #connectBox select,
+        .scaleToggle
+      ),
+      :is(
+          .trainingFilters select,
+          #preferences select,
+          #connectBox select,
+          .scaleToggle
+        )::picker(select) {
         appearance: base-select;
       }
-      .trainingFilters select {
+      :is(
+        .trainingFilters select,
+        #preferences select,
+        #connectBox select,
+        .scaleToggle
+      ) {
         align-items: center;
+        cursor: pointer;
       }
-      .trainingFilters select::picker-icon {
+      :is(
+          .trainingFilters select,
+          #preferences select,
+          #connectBox select,
+          .scaleToggle
+        )::picker-icon {
         color: var(--accent);
       }
-      .trainingFilters select::picker(select) {
+      :is(
+          .trainingFilters select,
+          #preferences select,
+          #connectBox select,
+          .scaleToggle
+        )::picker(select) {
         margin-block: 4px;
+        min-width: max(6rem, anchor-size(width));
+        max-width: calc(100vw - 24px);
         padding: 4px;
         max-height: min(45vh, 360px);
         border: 1px solid var(--line);
@@ -1267,7 +1332,7 @@
         color: var(--fg);
         box-shadow: 0 8px 24px #0004;
       }
-      .trainingFilters option {
+      :is(.trainingFilters, #preferences, #connectBox, .scaleToggle) option {
         padding: 9px 10px;
         border-radius: 5px;
         font:
@@ -1275,12 +1340,15 @@
           sans-serif;
         cursor: pointer;
       }
-      .trainingFilters option:checked {
+      :is(.trainingFilters, #preferences, #connectBox, .scaleToggle)
+        option:checked {
         color: var(--accent);
         background: var(--subtle);
       }
-      .trainingFilters option:hover,
-      .trainingFilters option:focus-visible {
+      :is(.trainingFilters, #preferences, #connectBox, .scaleToggle)
+        option:hover,
+      :is(.trainingFilters, #preferences, #connectBox, .scaleToggle)
+        option:focus-visible {
         color: var(--ink);
         background: var(--accent);
       }
@@ -1460,7 +1528,7 @@
       color: var(--muted);
       font-size: 12px;
     }
-    @media (max-width: 900px) {
+    @container dashboard (max-width: 900px) {
       .pairStats b {
         font-size: 18px;
       }
@@ -1469,7 +1537,7 @@
         font-size: 11px;
       }
     }
-    @media (max-width: 365px) {
+    @container dashboard (max-width: 365px) {
       .kpi:has(.pairStats) {
         padding: 10px;
       }
@@ -1498,7 +1566,7 @@
       background: var(--card);
       border-radius: 8px;
     }
-    @media (max-width: 540px) {
+    @container dashboard (max-width: 540px) {
       .trainingBar {
         gap: 6px;
       }
@@ -1524,7 +1592,7 @@
       margin: 0;
       justify-content: center;
     }
-    @media (min-width: 1000px) {
+    @container dashboard (min-width: 1000px) {
       .head:has(.trainingBar) {
         display: grid;
         grid-template-columns: 1fr minmax(415px, 51%) 1fr;
@@ -1639,14 +1707,14 @@
     #activityTools + .grid:has(#hrCard) + .grid > article:first-child {
       grid-column: span 12;
     }
-    @media (max-width: 850px) {
+    @container dashboard (max-width: 850px) {
       .zoneRow {
         grid-template-columns: 20px 80px 1fr 42px 38px;
         gap: 4px;
         font-size: 11px;
       }
     }
-    @media (max-width: 400px) {
+    @container dashboard (max-width: 400px) {
       #hrCard {
         padding: 12px;
       }
@@ -1768,8 +1836,13 @@
       font-size: 13px;
       line-height: 1.5;
     }
-    .apiLimits strong { color: var(--accent); }
-    .apiLimits ul { margin: 6px 0; padding-left: 17px; }
+    .apiLimits strong {
+      color: var(--accent);
+    }
+    .apiLimits ul {
+      margin: 6px 0;
+      padding-left: 17px;
+    }
     #connectBox::backdrop {
       background: #08090bc9;
       backdrop-filter: blur(5px);
@@ -1871,12 +1944,12 @@
     .wrap {
       gap: 14px;
     }
-    @media (min-width: 1000px) {
+    @container dashboard (min-width: 1000px) {
       .head:has(.trainingBar) {
         grid-template-columns: 1fr minmax(390px, 46%) 1fr;
       }
     }
-    @media (max-width: 1450px) {
+    @container dashboard (max-width: 1450px) {
       nav {
         gap: 12px;
       }
@@ -1887,7 +1960,7 @@
         padding: 0 8px;
       }
     }
-    @media (max-width: 1290px) {
+    @container dashboard (max-width: 1290px) {
       .wrap {
         flex-wrap: wrap;
         gap: 0 12px;
@@ -1904,7 +1977,7 @@
         height: 44px;
       }
     }
-    @media (max-width: 750px) {
+    @container dashboard (max-width: 750px) {
       header .appearance {
         margin-left: auto;
         gap: 5px;
@@ -2134,6 +2207,8 @@
       border-radius: 7px;
     }
     .scaleToggle {
+      cursor: pointer;
+      border: 0;
       font-size: 11px;
       font-weight: 600;
       color: var(--accent);
@@ -2142,6 +2217,10 @@
       border-radius: 5px;
       white-space: nowrap;
       margin-left: auto;
+    }
+    .scaleToggle option {
+      background: var(--card);
+      color: var(--fg);
     }
     .row:has(.scaleToggle) {
       flex-wrap: wrap;
@@ -2403,6 +2482,841 @@
     #preferences [hidden] {
       display: none !important;
     }
+    @media (max-width: 470px) {
+      header #config {
+        width: 31px;
+        height: 34px;
+      }
+      header .appearance {
+        gap: 3px;
+      }
+      header .appearance .state {
+        font-size: 11px;
+        padding: 0 3px;
+      }
+    }
+    @media (max-width: 380px) {
+      header .appearance .state {
+        max-width: 71px;
+        white-space: normal;
+      }
+    }
+    #preferences #panelAI input {
+      width: 100%;
+      height: auto;
+      min-width: 0;
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 14px;
+      padding: 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      cursor: text;
+    }
+    #panelAI .row {
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    #panelAI .row button,
+    #panelAI button.chip {
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 7px;
+      background: var(--subtle);
+      color: var(--accent);
+    }
+    #preferences #panelAI .primary,
+    #askSend {
+      background: var(--accent);
+      color: var(--ink);
+      font-weight: 650;
+    }
+    #preferences #panelAI #aiModel {
+      width: 100%;
+      max-width: none;
+      box-sizing: border-box;
+    }
+    #preferences #panelAI #modelLabel {
+      display: block;
+      padding: 10px 0 5px;
+      border: none;
+      font-weight: 650;
+    }
+    #modelList {
+      max-height: min(28dvh, 190px);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      margin-top: 4px;
+      overscroll-behavior: contain;
+    }
+    #modelList [role="option"] {
+      padding: 9px 12px;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    #modelList [role="option"]:hover,
+    #modelList [aria-selected="true"] {
+      background: var(--accent);
+      color: var(--ink);
+    }
+    #mcpSection details {
+      border-top: 1px solid var(--line);
+      padding: 11px 0;
+    }
+    #mcpSection summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+    #mcpSection a {
+      color: var(--accent);
+    }
+    #mcpSection details code {
+      margin: 6px 0;
+      white-space: pre-wrap;
+    }
+    #panelAI code {
+      overflow-wrap: anywhere;
+      user-select: all;
+      display: block;
+      padding: 9px;
+      background: var(--surface);
+      font-size: 12px;
+      border-radius: 7px;
+    }
+    #preferences:has(#panelAI:not([hidden])) {
+      width: min(640px, 96vw);
+    }
+    #preferences:has(#panelAI:not([hidden])) .configBody {
+      height: min(565px, 69dvh);
+    }
+    .aiModes {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface);
+      margin: 14px 0;
+    }
+    .aiModes button {
+      flex: 1;
+      padding: 9px;
+      justify-content: center;
+      border-radius: 7px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .aiModes [aria-pressed="true"] {
+      color: var(--ink);
+      background: var(--accent);
+    }
+    #panelAI h3 small {
+      color: var(--accent);
+      margin-left: 7px;
+    }
+    #preferences #panelAI h3 {
+      text-transform: none;
+      letter-spacing: -0.3px;
+      font-size: 18px;
+      color: var(--fg);
+      margin: 16px 0 12px;
+    }
+    #preferences #aiCustom label {
+      display: block;
+    }
+    #preferences #aiBase {
+      margin-top: 5px;
+    }
+    #preferences #panelAI select {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    #preferences #panelAI p {
+      overflow-wrap: anywhere;
+    }
+    #providerCards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #preferences #providerCards label {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--fg);
+    }
+    #preferences #providerCards label:has(:checked) {
+      background: var(--subtle);
+      border-color: var(--accent);
+    }
+    #preferences #providerCards label:hover {
+      border-color: var(--accent);
+    }
+    #preferences #providerCards input {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+      margin: 0 0 0 auto;
+      padding: 0;
+    }
+    .aiLogo {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: white;
+      color: #1c1c20;
+    }
+    .keyHeading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      margin: 6px 0;
+      gap: 6px;
+    }
+    #preferences .keyHeading label {
+      display: block;
+      padding: 0;
+    }
+    .keyHeading a,
+    .keyHeading button {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .keyHeading a:hover,
+    .keyHeading button:hover {
+      text-decoration: underline;
+    }
+    #panelAI #aiStep1 .row {
+      justify-content: flex-end;
+    }
+    #panelAI #aiOff {
+      color: var(--heart);
+      background: var(--surface);
+    }
+    @media (max-width: 500px) {
+      #preferences #providerCards label {
+        flex-wrap: wrap;
+        font-size: 12px;
+        gap: 6px;
+        padding: 8px;
+      }
+      #providerCards label span:nth-child(2) {
+        order: 3;
+        flex: 0 0 100%;
+        overflow-wrap: anywhere;
+      }
+      .aiLogo {
+        width: 26px;
+        height: 26px;
+      }
+      .aiLogo img {
+        width: 18px;
+        height: 18px;
+      }
+    }
+    @media (max-width: 500px) {
+      #preferences:has(#panelAI:not([hidden])) form {
+        padding-inline: 10px;
+      }
+      #preferences #panelAI h3 {
+        margin: 10px 0;
+        font-size: 16px;
+      }
+      #preferences #panelAI .aiModes {
+        margin: 8px 0;
+      }
+      #preferences #panelAI #aiSteps {
+        margin: 5px 0;
+      }
+      #preferences #panelAI #providerCards label {
+        gap: 4px;
+        padding: 6px;
+      }
+      #providerCards {
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+    }
+    #preferences #aiNotice {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    body {
+      container: dashboard / inline-size;
+    }
+    #askBox {
+      padding: 0;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin: auto;
+      width: min(620px, 96vw);
+      height: min(740px, 92dvh);
+      max-height: 94dvh;
+    }
+    #askBox[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    #askBox::backdrop {
+      background: #0009;
+      backdrop-filter: blur(4px);
+    }
+    #askBox .row {
+      gap: 10px;
+    }
+    #askBox .askTitle {
+      padding: 12px 14px;
+      gap: 3px;
+      border-bottom: 1px solid var(--line);
+    }
+    #askBox .askTitle div {
+      flex: 1;
+      min-width: 0;
+      margin: 0 6px;
+    }
+    #askBox h2 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: -0.3px;
+    }
+    @media (max-width: 420px) {
+      #preferences .configTabs button {
+        flex: auto;
+      }
+    }
+    #askBox small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    #askLog {
+      padding: 18px;
+      flex: 1;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    #askBox button {
+      padding: 8px 11px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    #askBox .askTitle button {
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      justify-content: center;
+      background: transparent;
+      color: var(--muted);
+    }
+    #askBox .askTitle button:hover,
+    #askBox .askTitle button[aria-pressed="true"] {
+      color: var(--accent);
+      background: var(--subtle);
+    }
+    #askBox svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #askBox .chatMark {
+      width: 31px;
+      height: 31px;
+      padding: 5px;
+      border-radius: 10px;
+      background: var(--subtle);
+      color: var(--accent);
+    }
+    #askBox #askModel {
+      font-size: 11px;
+    }
+    #askBox #askSend {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 10px;
+    }
+    #askLog .answer .chartPreview {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      overflow: hidden;
+      background: white;
+      cursor: zoom-in;
+    }
+    .chartPreview img,
+    .chartZoom img {
+      display: block;
+      width: 100%;
+      max-height: 70dvh;
+      object-fit: contain;
+    }
+    .chartZoom {
+      padding: 10px;
+      width: min(1100px, 95vw);
+      background: white;
+      border: 0;
+      border-radius: 12px;
+      cursor: zoom-out;
+    }
+    .chartZoom img {
+      max-height: 80dvh;
+    }
+    .chartZoom button {
+      margin-left: auto;
+      background: #202124;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .chartZoom::backdrop {
+      background: #000b;
+    }
+    #askLog .replyStatus {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      max-width: 94%;
+      padding: 10px 13px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px 14px 14px 3px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    #askLog .replyStatus.failed {
+      color: var(--heart);
+    }
+    .replyDots {
+      display: flex;
+      gap: 3px;
+    }
+    .replyDots i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .replyDots i {
+        animation: replyPulse 1.15s ease-in-out infinite;
+      }
+      .replyDots i:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .replyDots i:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+    }
+    @keyframes replyPulse {
+      0%,
+      60%,
+      100% {
+        opacity: 0.4;
+        transform: translateY(0);
+      }
+      30% {
+        opacity: 1;
+        transform: translateY(-3px);
+      }
+    }
+    #askLog .starter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--card);
+      color: var(--fg);
+      padding: 11px 12px;
+      font-size: 12.5px;
+    }
+    #askLog .starter svg {
+      color: var(--accent);
+    }
+    #askLog .starter:hover {
+      border-color: var(--accent);
+      background: var(--subtle);
+    }
+    #askLog .starter:after {
+      content: "↗";
+      color: var(--muted);
+      margin-left: auto;
+    }
+    #askLog .welcome {
+      margin: clamp(10px, 6dvh, 60px) 0 18px;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+    #askLog .welcome svg {
+      display: block;
+      color: var(--accent);
+      width: 100px;
+      height: 30px;
+      margin-bottom: 12px;
+    }
+    #askBox button:disabled,
+    #panelAI button:disabled {
+      opacity: 0.55;
+    }
+    #askLog p {
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 6px 0 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: var(--fg);
+    }
+    #askLog .mine {
+      margin: 14px 0 14px auto;
+      padding: 10px 14px;
+      background: var(--subtle);
+      border-radius: 14px 14px 2px 14px;
+      max-width: 88%;
+      width: fit-content;
+    }
+    #askLog button {
+      display: block;
+      text-align: left;
+      margin: 8px 0;
+      line-height: 1.45;
+    }
+    #askLog details {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 15px;
+    }
+    #askLog summary {
+      cursor: pointer;
+    }
+    #askForm {
+      padding: 10px 14px 12px;
+    }
+    #askForm .row {
+      padding: 9px;
+      align-items: flex-end;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    #askForm .row:focus-within {
+      border-color: color-mix(in srgb, var(--accent) 70%, var(--line));
+    }
+    #askForm textarea {
+      flex: 1;
+      font: inherit;
+      font-size: 13px;
+      resize: none;
+      background: none;
+      border: 0;
+      outline: none;
+      color: var(--fg);
+      padding: 3px;
+      min-width: 0;
+      line-height: 1.5;
+    }
+    #askBox [hidden] {
+      display: none;
+    }
+    #activeChat {
+      overflow-wrap: anywhere;
+    }
+    #askBox #askWide {
+      font-size: 20px;
+      line-height: 1;
+    }
+    #aiSteps {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 12px;
+      counter-reset: stage;
+    }
+    #aiSteps li {
+      flex: 1;
+      padding: 8px 0;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--muted);
+      border-bottom: 2px solid var(--line);
+    }
+    #aiSteps li::before {
+      counter-increment: stage;
+      content: counter(stage) " · ";
+    }
+    #aiSteps [aria-current] {
+      color: var(--accent);
+      border-color: currentColor;
+    }
+    :is(#aiSummary, #activeChat) {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      font-size: 14px;
+    }
+    :is(#aiSummary, #activeChat) dt {
+      color: var(--muted);
+    }
+    :is(#aiSummary, #activeChat) dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    #preferences #panelAI #aiFast {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    #askAI[hidden] {
+      display: none;
+    }
+    #askAI {
+      position: fixed;
+      right: 20px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      z-index: 90;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--ink);
+      box-shadow: 0 4px 20px #0004;
+      border: 1px solid var(--line);
+      padding: 0;
+    }
+    #askAI svg {
+      width: 25px;
+      height: 25px;
+    }
+    #askAI:hover {
+      transform: translateY(-2px);
+    }
+    #askBox {
+      position: fixed;
+      inset: auto 18px calc(80px + env(safe-area-inset-bottom)) auto;
+      margin: 0;
+      width: min(var(--chatW, 440px), 100vw - 36px);
+      height: min(var(--chatH, 640px), 100dvh - 100px);
+      box-shadow: 0 18px 60px #0005;
+      z-index: 91;
+    }
+    #askBox.wide {
+      width: min(810px, 94vw);
+      height: calc(100dvh - 100px);
+    }
+    #askModel {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    #askLog {
+      min-height: 0;
+      background: var(--bg);
+    }
+    #askLog .mine {
+      background: var(--subtle);
+      border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+      color: var(--fg);
+      font-weight: 500;
+    }
+    #askLog .answer {
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      margin-bottom: 12px;
+    }
+    #askLog .answer p {
+      font-size: inherit;
+      white-space: normal;
+      margin: 6px 0;
+    }
+    #askLog .answer :is(h1, h2, h3, h4) {
+      font-size: 14px;
+      letter-spacing: normal;
+      text-transform: none;
+      margin: 14px 0 6px;
+    }
+    #askLog .answer :is(ul, ol) {
+      padding-left: 22px;
+      margin: 6px 0;
+    }
+    #askLog .answer table {
+      display: block;
+      overflow: auto;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0;
+    }
+    #askLog .answer :is(th, td) {
+      text-align: left;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    #askLog .answer th {
+      background: var(--subtle);
+      color: var(--accent);
+    }
+    #askLog .answer :is(pre, code) {
+      background: var(--card);
+      border-radius: 5px;
+      padding: 2px 4px;
+    }
+    #askLog .answer pre {
+      overflow: auto;
+      padding: 10px;
+    }
+    #askLog .answer blockquote {
+      margin: 8px 0;
+      padding-left: 12px;
+      border-left: 3px solid var(--accent);
+    }
+    #askLog button {
+      width: 100%;
+      margin: 7px 0;
+    }
+    #askLog summary {
+      color: var(--accent);
+    }
+    #askBox {
+      overflow: hidden;
+    }
+    #chatGrip {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      touch-action: none;
+      z-index: 2;
+    }
+    #chatGrip:after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 4px;
+      width: 11px;
+      height: 3px;
+      border-block: 1px solid var(--muted);
+      transform: rotate(-45deg);
+    }
+    #chatGrip:hover:after,
+    #chatGrip:focus-visible:after {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    body.chatDocked {
+      margin-right: var(--dockW);
+    }
+    body.chatDocked #askAI,
+    body.chatDocked #askWide {
+      display: none;
+    }
+    body.chatDocked #askBox .askTitle {
+      flex: 0 0 var(--headerH, 69px);
+      background: var(--header);
+    }
+    body.chatDocked #askBox {
+      inset: 0 0 0 auto;
+      height: 100dvh;
+      max-height: none;
+      width: var(--dockW);
+      border: 0;
+      border-left: 1px solid var(--line);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.chatDocked #chatGrip {
+      width: 10px;
+      height: 100%;
+      cursor: ew-resize;
+    }
+    body.chatDocked #chatGrip:after {
+      top: calc(50% - 23px);
+      left: 2px;
+      transform: none;
+      width: 3px;
+      height: 46px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--muted);
+      opacity: 0.55;
+    }
+    body.chatDocked #chatGrip:is(:hover, :focus-visible):after,
+    body.resizingChat #chatGrip:after {
+      background: var(--accent);
+      opacity: 1;
+    }
+    body.resizingChat {
+      user-select: none;
+    }
+    @media (max-width: 959px) {
+      #askDock {
+        display: none;
+      }
+    }
+    @media (max-width: 540px) {
+      #askBox,
+      #askBox.wide {
+        inset: auto 0 0;
+        width: 100%;
+        height: 90dvh;
+        max-width: 100%;
+        border-radius: 16px 16px 0 0;
+      }
+      #askForm textarea {
+        font-size: 16px;
+      }
+      #askWide,
+      #chatGrip {
+        display: none;
+      }
+      #askBox .askTitle {
+        padding: 10px;
+        gap: 4px;
+      }
+      #askForm {
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      }
+    }
   </style>
   <header>
     <div class="wrap">
@@ -2618,6 +3532,8 @@
           aria-controls="panelMaps"
         >
           Maps</button
+        ><button type="button" role="tab" id="tabAI" aria-controls="panelAI">
+          AI</button
         ><button
           type="button"
           role="tab"
@@ -2658,6 +3574,16 @@
               Import more history
             </button>
             <p id="historyHelp"></p>
+            <div id="trainingHistory" hidden>
+              <button type="button" class="chip" id="fillTraining">
+                Fill missing training days
+              </button>
+              <p>
+                Checks every date in the selected range, even without daily
+                stats. All data starts at the earliest local record. Existing
+                training days and workouts are skipped.
+              </p>
+            </div>
           </div>
           <p id="importError" role="alert"></p>
         </section>
@@ -2739,8 +3665,9 @@
             </select></label
           >
           <p>
-            Middle 95% uses the 2.5th and 97.5th percentiles. The chart badge
-            restores the full scale. Tooltips and statistics keep every sample.
+            Middle 99% uses the 0.5th and 99.5th percentiles. Choose a different
+            scale in each chart header. Tooltips and statistics keep every
+            sample.
           </p>
           <h3>Activity graphs</h3>
           <label
@@ -2771,6 +3698,371 @@
             Street and satellite maps load imagery from external providers. Turn
             maps off to show the GPS track alone.
           </p>
+        </section>
+        <section id="panelAI" role="tabpanel" aria-labelledby="tabAI" hidden>
+          <div class="aiModes" role="group" aria-label="AI settings">
+            <button
+              type="button"
+              aria-controls="providerSection"
+              id="builtInMode"
+              aria-pressed="true"
+            >
+              Built-in AI
+            </button>
+            <button
+              type="button"
+              aria-controls="mcpSection"
+              id="mcpMode"
+              aria-pressed="false"
+            >
+              MCP
+            </button>
+          </div>
+          <div id="providerSection">
+            <div id="connectionSummary" hidden>
+              <h3>Current connection <small id="chatStatus"></small></h3>
+              <dl id="activeChat"></dl>
+              <p>
+                Testing sends a short tool request without Garmin data. Provider
+                charges may apply.
+              </p>
+              <div class="row">
+                <button id="aiOff" type="button">Disable chat</button
+                ><button type="button" id="aiRetest">Test connection</button
+                ><button type="button" id="aiChange">Edit connection</button
+                ><button type="button" class="primary" id="changeModel">
+                  Change model
+                </button>
+              </div>
+            </div>
+            <div id="wizardAI">
+              <p id="modelContext" hidden></p>
+              <ol id="aiSteps">
+                <li>Provider</li>
+                <li>Model</li>
+                <li>Review</li>
+              </ol>
+              <div id="aiStep1">
+                <h3>Choose your provider</h3>
+                <!-- Provider icons from LobeHub
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+                <div id="providerCards" role="radiogroup" aria-label="Provider">
+                  <label
+                    ><span class="aiLogo"
+                      ><img
+                        alt=""
+                        width="22"
+                        height="22"
+                        src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSJjdXJyZW50Q29sb3IiIGZpbGwtcnVsZT0iZXZlbm9kZCIgaGVpZ2h0PSIxZW0iIHN0eWxlPSJmbGV4Om5vbmU7bGluZS1oZWlnaHQ6MSIgdmlld0JveD0iMCAwIDI0IDI0IiB3aWR0aD0iMWVtIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjx0aXRsZT5PcGVuQUk8L3RpdGxlPjxwYXRoIGQ9Ik05LjIwNSA4LjY1OHYtMi4yNmMwLS4xOS4wNzItLjMzMy4yMzgtLjQyOGw0LjU0My0yLjYxNmMuNjE5LS4zNTcgMS4zNTYtLjUyMyAyLjExNy0uNTIzIDIuODU0IDAgNC42NjIgMi4yMTIgNC42NjIgNC41NjYgMCAuMTY3IDAgLjM1Ny0uMDI0LjU0N2wtNC43MS0yLjc1OWEuNzk3Ljc5NyAwIDAwLS44NTYgMGwtNS45NyAzLjQ3M3ptMTAuNjA5IDguOFYxMi4wNmMwLS4zMzMtLjE0My0uNTctLjQyOS0uNzM3bC01Ljk3LTMuNDczIDEuOTUtMS4xMThhLjQzMy40MzMgMCAwMS40NzYgMGw0LjU0MyAyLjYxN2MxLjMwOS43NiAyLjE4OSAyLjM3OCAyLjE4OSAzLjk0OCAwIDEuODA4LTEuMDcgMy40NzMtMi43NiA0LjE2M3pNNy44MDIgMTIuNzAzbC0xLjk1LTEuMTQyYy0uMTY3LS4wOTUtLjIzOS0uMjM4LS4yMzktLjQyOFY1Ljg5OWMwLTIuNTQ1IDEuOTUtNC40NzIgNC41OTEtNC40NzIgMSAwIDEuOTI3LjMzMyAyLjcxMi45MjhMOC4yMyA1LjA2N2MtLjI4NS4xNjYtLjQyOC40MDQtLjQyOC43Mzd2Ni44OTh6TTEyIDE1LjEyOGwtMi43OTUtMS41N3YtMy4zM0wxMiA4LjY1OGwyLjc5NSAxLjU3djMuMzNMMTIgMTUuMTI4em0xLjc5NiA3LjIzYy0xIDAtMS45MjctLjMzMi0yLjcxMi0uOTI3bDQuNjg2LTIuNzEyYy4yODUtLjE2Ni40MjgtLjQwNC40MjgtLjczN3YtNi44OThsMS45NzQgMS4xNDJjLjE2Ny4wOTUuMjM4LjIzOC4yMzguNDI4djUuMjMzYzAgMi41NDUtMS45NzQgNC40NzItNC42MTQgNC40NzJ6bS01LjYzNy01LjMwM2wtNC41NDQtMi42MTdjLTEuMzA4LS43NjEtMi4xODgtMi4zNzgtMi4xODgtMy45NDhBNC40ODIgNC40ODIgMCAwMTQuMjEgNi4zMjd2NS40MjNjMCAuMzMzLjE0My41NzEuNDI4LjczOGw1Ljk0NyAzLjQ0OS0xLjk1IDEuMTE4YS40MzIuNDMyIDAgMDEtLjQ3NiAwem0tLjI2MiAzLjljLTIuNjg4IDAtNC42NjItMi4wMjEtNC42NjItNC41MTkgMC0uMTkuMDI0LS4zOC4wNDctLjU3bDQuNjg2IDIuNzFjLjI4Ni4xNjcuNTcxLjE2Ny44NTYgMGw1Ljk3LTMuNDQ4djIuMjZjMCAuMTktLjA3LjMzMy0uMjM3LjQyOGwtNC41NDMgMi42MTZjLS42MTkuMzU3LTEuMzU2LjUyMy0yLjExNy41MjN6bTUuODk5IDIuODNhNS45NDcgNS45NDcgMCAwMDUuODI3LTQuNzU2QzIyLjI4NyAxOC4zMzkgMjQgMTUuODQgMjQgMTMuMjk2YzAtMS42NjUtLjcxMy0zLjI4Mi0xLjk5OC00LjQ0OC4xMTktLjUuMTktLjk5OS4xOS0xLjQ5OCAwLTMuNDAxLTIuNzU5LTUuOTQ3LTUuOTQ2LTUuOTQ3LS42NDIgMC0xLjI2LjA5NS0xLjg4LjMxQTUuOTYyIDUuOTYyIDAgMDAxMC4yMDUgMGE1Ljk0NyA1Ljk0NyAwIDAwLTUuODI3IDQuNzU3QzEuNzEzIDUuNDQ3IDAgNy45NDUgMCAxMC40OWMwIDEuNjY2LjcxMyAzLjI4MyAxLjk5OCA0LjQ0OC0uMTE5LjUtLjE5IDEtLjE5IDEuNDk5IDAgMy40MDEgMi43NTkgNS45NDYgNS45NDYgNS45NDYuNjQyIDAgMS4yNi0uMDk1IDEuODgtLjMwOWE1Ljk2IDUuOTYgMCAwMDQuMTYyIDEuNzEzeiI+PC9wYXRoPjwvc3ZnPg==" /></span
+                    ><span>OpenAI</span
+                    ><input
+                      type="radio"
+                      name="aiProvider"
+                      value="openai"
+                      aria-label="OpenAI"
+                      checked
+                  /></label>
+                  <label
+                    ><span class="aiLogo"
+                      ><img
+                        alt=""
+                        width="22"
+                        height="22"
+                        src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSJjdXJyZW50Q29sb3IiIGZpbGwtcnVsZT0iZXZlbm9kZCIgaGVpZ2h0PSIxZW0iIHN0eWxlPSJmbGV4Om5vbmU7bGluZS1oZWlnaHQ6MSIgdmlld0JveD0iMCAwIDI0IDI0IiB3aWR0aD0iMWVtIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjx0aXRsZT5BbnRocm9waWM8L3RpdGxlPjxwYXRoIGQ9Ik0xMy44MjcgMy41MmgzLjYwM0wyNCAyMGgtMy42MDNsLTYuNTctMTYuNDh6bS03LjI1OCAwaDMuNzY3TDE2LjkwNiAyMGgtMy42NzRsLTEuMzQzLTMuNDYxSDUuMDE3bC0xLjM0NCAzLjQ2SDBMNi41NyAzLjUyMnptNC4xMzIgOS45NTlMOC40NTMgNy42ODcgNi4yMDUgMTMuNDhIMTAuN3oiPjwvcGF0aD48L3N2Zz4=" /></span
+                    ><span>Anthropic</span
+                    ><input
+                      type="radio"
+                      name="aiProvider"
+                      value="anthropic"
+                      aria-label="Anthropic"
+                  /></label>
+                  <label
+                    ><span class="aiLogo"
+                      ><img
+                        alt=""
+                        width="22"
+                        height="22"
+                        src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkdlbWluaTwvdGl0bGU+PHBhdGggZD0iTTIwLjYxNiAxMC44MzVhMTQuMTQ3IDE0LjE0NyAwIDAxLTQuNDUtMy4wMDEgMTQuMTExIDE0LjExMSAwIDAxLTMuNjc4LTYuNDUyLjUwMy41MDMgMCAwMC0uOTc1IDAgMTQuMTM0IDE0LjEzNCAwIDAxLTMuNjc5IDYuNDUyIDE0LjE1NSAxNC4xNTUgMCAwMS00LjQ1IDMuMDAxYy0uNjUuMjgtMS4zMTguNTA1LTIuMDAyLjY3OGEuNTAyLjUwMiAwIDAwMCAuOTc1Yy42ODQuMTcyIDEuMzUuMzk3IDIuMDAyLjY3N2ExNC4xNDcgMTQuMTQ3IDAgMDE0LjQ1IDMuMDAxIDE0LjExMiAxNC4xMTIgMCAwMTMuNjc5IDYuNDUzLjUwMi41MDIgMCAwMC45NzUgMGMuMTcyLS42ODUuMzk3LTEuMzUxLjY3Ny0yLjAwM2ExNC4xNDUgMTQuMTQ1IDAgMDEzLjAwMS00LjQ1IDE0LjExMyAxNC4xMTMgMCAwMTYuNDUzLTMuNjc4LjUwMy41MDMgMCAwMDAtLjk3NSAxMy4yNDUgMTMuMjQ1IDAgMDEtMi4wMDMtLjY3OHoiIGZpbGw9IiMzMTg2RkYiPjwvcGF0aD48cGF0aCBkPSJNMjAuNjE2IDEwLjgzNWExNC4xNDcgMTQuMTQ3IDAgMDEtNC40NS0zLjAwMSAxNC4xMTEgMTQuMTExIDAgMDEtMy42NzgtNi40NTIuNTAzLjUwMyAwIDAwLS45NzUgMCAxNC4xMzQgMTQuMTM0IDAgMDEtMy42NzkgNi40NTIgMTQuMTU1IDE0LjE1NSAwIDAxLTQuNDUgMy4wMDFjLS42NS4yOC0xLjMxOC41MDUtMi4wMDIuNjc4YS41MDIuNTAyIDAgMDAwIC45NzVjLjY4NC4xNzIgMS4zNS4zOTcgMi4wMDIuNjc3YTE0LjE0NyAxNC4xNDcgMCAwMTQuNDUgMy4wMDEgMTQuMTEyIDE0LjExMiAwIDAxMy42NzkgNi40NTMuNTAyLjUwMiAwIDAwLjk3NSAwYy4xNzItLjY4NS4zOTctMS4zNTEuNjc3LTIuMDAzYTE0LjE0NSAxNC4xNDUgMCAwMTMuMDAxLTQuNDUgMTQuMTEzIDE0LjExMyAwIDAxNi40NTMtMy42NzguNTAzLjUwMyAwIDAwMC0uOTc1IDEzLjI0NSAxMy4yNDUgMCAwMS0yLjAwMy0uNjc4eiIgZmlsbD0idXJsKCNsb2JlLWljb25zLWdlbWluaS0wLV9SXzBfKSI+PC9wYXRoPjxwYXRoIGQ9Ik0yMC42MTYgMTAuODM1YTE0LjE0NyAxNC4xNDcgMCAwMS00LjQ1LTMuMDAxIDE0LjExMSAxNC4xMTEgMCAwMS0zLjY3OC02LjQ1Mi41MDMuNTAzIDAgMDAtLjk3NSAwIDE0LjEzNCAxNC4xMzQgMCAwMS0zLjY3OSA2LjQ1MiAxNC4xNTUgMTQuMTU1IDAgMDEtNC40NSAzLjAwMWMtLjY1LjI4LTEuMzE4LjUwNS0yLjAwMi42NzhhLjUwMi41MDIgMCAwMDAgLjk3NWMuNjg0LjE3MiAxLjM1LjM5NyAyLjAwMi42NzdhMTQuMTQ3IDE0LjE0NyAwIDAxNC40NSAzLjAwMSAxNC4xMTIgMTQuMTEyIDAgMDEzLjY3OSA2LjQ1My41MDIuNTAyIDAgMDAuOTc1IDBjLjE3Mi0uNjg1LjM5Ny0xLjM1MS42NzctMi4wMDNhMTQuMTQ1IDE0LjE0NSAwIDAxMy4wMDEtNC40NSAxNC4xMTMgMTQuMTEzIDAgMDE2LjQ1My0zLjY3OC41MDMuNTAzIDAgMDAwLS45NzUgMTMuMjQ1IDEzLjI0NSAwIDAxLTIuMDAzLS42Nzh6IiBmaWxsPSJ1cmwoI2xvYmUtaWNvbnMtZ2VtaW5pLTEtX1JfMF8pIj48L3BhdGg+PHBhdGggZD0iTTIwLjYxNiAxMC44MzVhMTQuMTQ3IDE0LjE0NyAwIDAxLTQuNDUtMy4wMDEgMTQuMTExIDE0LjExMSAwIDAxLTMuNjc4LTYuNDUyLjUwMy41MDMgMCAwMC0uOTc1IDAgMTQuMTM0IDE0LjEzNCAwIDAxLTMuNjc5IDYuNDUyIDE0LjE1NSAxNC4xNTUgMCAwMS00LjQ1IDMuMDAxYy0uNjUuMjgtMS4zMTguNTA1LTIuMDAyLjY3OGEuNTAyLjUwMiAwIDAwMCAuOTc1Yy42ODQuMTcyIDEuMzUuMzk3IDIuMDAyLjY3N2ExNC4xNDcgMTQuMTQ3IDAgMDE0LjQ1IDMuMDAxIDE0LjExMiAxNC4xMTIgMCAwMTMuNjc5IDYuNDUzLjUwMi41MDIgMCAwMC45NzUgMGMuMTcyLS42ODUuMzk3LTEuMzUxLjY3Ny0yLjAwM2ExNC4xNDUgMTQuMTQ1IDAgMDEzLjAwMS00LjQ1IDE0LjExMyAxNC4xMTMgMCAwMTYuNDUzLTMuNjc4LjUwMy41MDMgMCAwMDAtLjk3NSAxMy4yNDUgMTMuMjQ1IDAgMDEtMi4wMDMtLjY3OHoiIGZpbGw9InVybCgjbG9iZS1pY29ucy1nZW1pbmktMi1fUl8wXykiPjwvcGF0aD48ZGVmcz48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWdlbWluaS0wLV9SXzBfIiB4MT0iNyIgeDI9IjExIiB5MT0iMTUuNSIgeTI9IjEyIj48c3RvcCBzdG9wLWNvbG9yPSIjMDhCOTYyIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDhCOTYyIiBzdG9wLW9wYWNpdHk9IjAiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImxvYmUtaWNvbnMtZ2VtaW5pLTEtX1JfMF8iIHgxPSI4IiB4Mj0iMTEuNSIgeTE9IjUuNSIgeTI9IjExIj48c3RvcCBzdG9wLWNvbG9yPSIjRjk0NTQzIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjk0NTQzIiBzdG9wLW9wYWNpdHk9IjAiPjwvc3RvcD48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgaWQ9ImxvYmUtaWNvbnMtZ2VtaW5pLTItX1JfMF8iIHgxPSIzLjUiIHgyPSIxNy41IiB5MT0iMTMuNSIgeTI9IjEyIj48c3RvcCBzdG9wLWNvbG9yPSIjRkFCQzEyIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIuNDYiIHN0b3AtY29sb3I9IiNGQUJDMTIiIHN0b3Atb3BhY2l0eT0iMCI+PC9zdG9wPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjwvc3ZnPg==" /></span
+                    ><span>Google Gemini</span
+                    ><input
+                      type="radio"
+                      name="aiProvider"
+                      value="gemini"
+                      aria-label="Google Gemini"
+                  /></label>
+                  <label
+                    ><span class="aiLogo"
+                      ><img
+                        alt=""
+                        width="22"
+                        height="22"
+                        src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPk9wZW5Sb3V0ZXI8L3RpdGxlPjxwYXRoIGQ9Ik0xOC42NTQgMy44N2E1LjA4NyA1LjA4NyAwIDExMCAxMC4xNzRMMjMuNyAxOS4wOWMuNjQuNjQxLjE4NyAxLjczNy0uNzIgMS43MzdIOC40OGE4LjQ3OSA4LjQ3OSAwIDAxMC0xNi45NThoMTAuMTc1ek04LjQ3OSA3LjI2YTUuMDg3IDUuMDg3IDAgMTAwIDEwLjE3NiA1LjA4NyA1LjA4NyAwIDAwMC0xMC4xNzV6IiBmaWxsPSIjQzhGRjAwIj48L3BhdGg+PC9zdmc+" /></span
+                    ><span>OpenRouter</span
+                    ><input
+                      type="radio"
+                      name="aiProvider"
+                      value="openrouter"
+                      aria-label="OpenRouter"
+                  /></label>
+                  <label
+                    ><span class="aiLogo"
+                      ><img
+                        alt=""
+                        width="22"
+                        height="22"
+                        src="data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjFlbSIgc3R5bGU9ImZsZXg6bm9uZTtsaW5lLWhlaWdodDoxIiB2aWV3Qm94PSIwIDAgMjQgMjQiIHdpZHRoPSIxZW0iIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRpdGxlPkF6dXJlPC90aXRsZT48cGF0aCBkPSJNNy4yNDIgMS42MTNBMS4xMSAxLjExIDAgMDE4LjI5NS44NTdoNi45NzdMOC4wMyAyMi4zMTZhMS4xMSAxLjExIDAgMDEtMS4wNTIuNzU1aC01LjQzYTEuMTEgMS4xMSAwIDAxLTEuMDUzLTEuNDY2TDcuMjQyIDEuNjEzeiIgZmlsbD0idXJsKCNsb2JlLWljb25zLWF6dXJlLTAtX1JfMF8pIj48L3BhdGg+PHBhdGggZD0iTTE4LjM5NyAxNS4yOTZINy40YS41MS41MSAwIDAwLS4zNDcuODgybDcuMDY2IDYuNTk1Yy4yMDYuMTkyLjQ3Ny4yOTguNzU4LjI5OGg2LjIyNmwtMi43MDYtNy43NzV6IiBmaWxsPSIjMDA3OEQ0Ij48L3BhdGg+PHBhdGggZD0iTTE1LjI3Mi44NTdINy40OTdMMCAyMy4wNzFoNy43NzVsMS41OTYtNC43MyA1LjA2OCA0LjczaDYuNjY1bC0yLjcwNy03Ljc3NWgtNy45OThMMTUuMjcyLjg1N3oiIGZpbGw9InVybCgjbG9iZS1pY29ucy1henVyZS0xLV9SXzBfKSI+PC9wYXRoPjxwYXRoIGQ9Ik0xNy4xOTMgMS42MTNhMS4xMSAxLjExIDAgMDAtMS4wNTItLjc1NmgtNy44MS4wMzVjLjQ3NyAwIC45LjMwNCAxLjA1Mi43NTZsNi43NDggMTkuOTkyYTEuMTEgMS4xMSAwIDAxLTEuMDUyIDEuNDY2aC0uMTIgNy44OTVhMS4xMSAxLjExIDAgMDAxLjA1Mi0xLjQ2NkwxNy4xOTMgMS42MTN6IiBmaWxsPSJ1cmwoI2xvYmUtaWNvbnMtYXp1cmUtMi1fUl8wXykiPjwvcGF0aD48ZGVmcz48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWF6dXJlLTAtX1JfMF8iIHgxPSI4LjI0NyIgeDI9IjEuMDAyIiB5MT0iMS42MjYiIHkyPSIyMy4wMyI+PHN0b3Agc3RvcC1jb2xvcj0iIzExNEE4QiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2NjlCQyI+PC9zdG9wPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBpZD0ibG9iZS1pY29ucy1henVyZS0xLV9SXzBfIiB4MT0iMTQuMDQyIiB4Mj0iMTIuMzI0IiB5MT0iMTUuMzAyIiB5Mj0iMTUuODg4Ij48c3RvcCBzdG9wLW9wYWNpdHk9Ii4zIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIuMDcxIiBzdG9wLW9wYWNpdHk9Ii4yIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIuMzIxIiBzdG9wLW9wYWNpdHk9Ii4xIj48L3N0b3A+PHN0b3Agb2Zmc2V0PSIuNjIzIiBzdG9wLW9wYWNpdHk9Ii4wNSI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1vcGFjaXR5PSIwIj48L3N0b3A+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGlkPSJsb2JlLWljb25zLWF6dXJlLTItX1JfMF8iIHgxPSIxMi44NDEiIHgyPSIyMC43OTMiIHkxPSIxLjYyNiIgeTI9IjIyLjgxNCI+PHN0b3Agc3RvcC1jb2xvcj0iIzNDQ0JGNCI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI4OTJERiI+PC9zdG9wPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjwvc3ZnPg==" /></span
+                    ><span>Azure OpenAI</span
+                    ><input
+                      type="radio"
+                      name="aiProvider"
+                      value="azure"
+                      aria-label="Azure OpenAI"
+                  /></label>
+                  <label
+                    ><span class="aiLogo"
+                      ><svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        fill="none"
+                        stroke-width="1.7"
+                      >
+                        <rect x="2" y="3" width="20" height="7" rx="2" />
+                        <rect x="2" y="14" width="20" height="7" rx="2" />
+                        <path d="M5 6.5h3M5 17.5h3" /></svg></span
+                    ><span>OpenAI-compatible</span
+                    ><input
+                      type="radio"
+                      name="aiProvider"
+                      value="compatible"
+                      aria-label="OpenAI-compatible"
+                  /></label>
+                </div>
+                <div id="azureField" hidden>
+                  <label for="aiAzure">Azure endpoint</label>
+                  <input
+                    type="text"
+                    autocomplete="off"
+                    id="aiAzure"
+                    placeholder="https://resource.openai.azure.com/openai/v1"
+                  />
+                  <p>
+                    Open your Azure resource and choose
+                    <strong>Keys and Endpoint</strong>. Enter the resource URL
+                    and a key.
+                  </p>
+                </div>
+                <div id="aiCustom" hidden>
+                  <label>Endpoint<select id="aiBase"></select></label>
+                  <p>
+                    Use a local model server or add a trusted URL to
+                    AI_ALLOWED_BASE_URLS on the container.
+                  </p>
+                </div>
+                <div class="keyHeading">
+                  <label for="aiKey" id="aiKeyLabel">API key</label>
+                  <a id="keyLink" target="_blank" rel="noopener noreferrer"></a>
+                </div>
+                <input
+                  id="aiKey"
+                  type="password"
+                  maxlength="4096"
+                  autocomplete="new-password"
+                />
+                <p id="aiReuse"></p>
+                <p>
+                  The dashboard encrypts saved keys on this server. Use HTTPS or
+                  localhost to enter credentials.
+                </p>
+                <div class="row">
+                  <button id="aiFind" class="primary" type="button">
+                    Find models →
+                  </button>
+                </div>
+              </div>
+              <div id="aiStep2" hidden>
+                <label for="aiModel" id="modelLabel">Model</label>
+                <input
+                  id="aiModel"
+                  type="text"
+                  role="combobox"
+                  aria-controls="modelList"
+                  aria-expanded="false"
+                  aria-autocomplete="list"
+                  autocomplete="off"
+                  spellcheck="false"
+                  maxlength="160"
+                />
+                <div
+                  id="modelList"
+                  role="listbox"
+                  aria-label="Model suggestions"
+                  hidden
+                ></div>
+                <p id="catalogNote" role="status"></p>
+                <label id="effortRow"
+                  >Reasoning<select id="aiEffort"></select
+                ></label>
+                <label id="fastRow" hidden
+                  >Fast mode · extra cost<input type="checkbox" id="aiFast"
+                /></label>
+                <p>
+                  Choose a model with tool calling. Leave reasoning at the
+                  provider default if unsure.
+                </p>
+                <div class="row">
+                  <button id="aiBack" type="button">Back</button
+                  ><button id="aiReview" type="button" class="primary">
+                    Review connection →
+                  </button>
+                </div>
+              </div>
+              <div id="aiStep3" hidden>
+                <h3>Review your connection</h3>
+                <dl id="aiSummary"></dl>
+                <p>
+                  The test sends a tool definition without health records. Your
+                  existing settings stay active until the test succeeds.
+                </p>
+                <p>
+                  Chat has read-only access to training and health metrics. GPS
+                  coordinates, notes and Garmin credentials are excluded. Anyone
+                  with dashboard access can use chat. The provider receives
+                  questions and requested data. Charges may apply.
+                </p>
+                <div class="row">
+                  <button id="aiEdit" type="button">Back</button
+                  ><button id="aiTest" type="button" class="primary">
+                    Test and save
+                  </button>
+                </div>
+              </div>
+              <button type="button" class="chip" id="aiCancel" hidden>
+                Cancel editing
+              </button>
+            </div>
+          </div>
+          <div id="mcpSection" hidden>
+            <h3>MCP server <small id="mcpStatus"></small></h3>
+            <p>
+              Connect an external assistant using Streamable HTTP. No dashboard
+              model is required. The bearer token grants read access to your
+              history for 90 days. Only connect trusted clients over HTTPS or
+              localhost.
+            </p>
+            <code id="mcpURL"></code>
+            <div class="row">
+              <button type="button" id="mcpIssue">Enable MCP</button
+              ><button type="button" id="mcpOff" hidden>
+                Revoke and disable
+              </button>
+            </div>
+            <div id="mcpSecret" hidden>
+              <p>
+                Save this token now. Send it as the Authorization header in your
+                client. Never paste it into a chat.
+              </p>
+              <code id="mcpHeader"></code
+              ><button class="chip" id="mcpCopy" type="button">
+                Copy token
+              </button>
+            </div>
+            <h3>Connect on a private network</h3>
+            <p>
+              Use the address above from a machine that can reach it. Localhost
+              works on the same host or through an SSH port forward. For a
+              remote machine, use HTTPS or a trusted VPN. No public port is
+              needed.
+            </p>
+            <details>
+              <summary>Claude Code</summary>
+              <p>
+                In Bash, run the first line separately. Paste the token alone at
+                the hidden prompt. Then run the second line. Claude saves the
+                header in your user settings for all projects.
+              </p>
+              <code class="tokenPrompt"></code><code id="claudeSetup"></code>
+              <p>
+                Start a new Claude Code session and check /mcp.
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://code.claude.com/docs/en/mcp"
+                  >Claude Code guide ↗</a
+                >
+              </p>
+            </details>
+            <details>
+              <summary>Codex CLI and desktop</summary>
+              <p>
+                In Bash, run the first line separately and paste only the token
+                at the hidden prompt. Run the remaining commands and start Codex
+                in that shell.
+              </p>
+              <code class="tokenPrompt"></code><code id="codexSetup"></code>
+              <p>
+                Set GARMIN_MCP_TOKEN in the environment each time you launch
+                Codex, including the desktop app. Restart and check /mcp in the
+                CLI.
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://developers.openai.com/codex/mcp"
+                  >Codex guide ↗</a
+                >
+              </p>
+            </details>
+            <details>
+              <summary>ChatGPT · Secure MCP Tunnel</summary>
+              <p>
+                ChatGPT cannot reach a LAN URL directly. If your workspace
+                supports it, run the
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://developers.openai.com/api/docs/guides/secure-mcp-tunnels"
+                  >tunnel client</a
+                >
+                inside your network. Point it at a private, access-controlled
+                proxy that adds the Garmin bearer header only for /api/mcp. Keep
+                the token on the proxy.
+              </p>
+              <p>
+                In ChatGPT settings, create a
+                <a
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://help.openai.com/en/articles/12584461"
+                  >custom MCP app</a
+                >, select Tunnel and choose your tunnel. Restrict access to
+                yourself. The tunnel alone does not supply the Garmin token. For
+                a simpler local setup use Codex.
+              </p>
+            </details>
+          </div>
+          <p id="aiNotice" role="status"></p>
         </section>
         <section
           id="panelAccess"
@@ -2818,6 +4110,94 @@
       <div class="row actions">
         <button type="button" id="defaults">Reset tab</button
         ><button class="save">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+  <button
+    id="askAI"
+    hidden
+    aria-controls="askBox"
+    aria-expanded="false"
+    aria-label="Ask about your Garmin data"
+    title="Ask about your Garmin data"
+  >
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path
+        d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z"
+      />
+      <path d="M6 11h3l2-4 2 8 2-4h3" />
+    </svg>
+  </button>
+  <dialog id="askBox" aria-labelledby="askTitle">
+    <div
+      id="chatGrip"
+      tabindex="0"
+      role="separator"
+      aria-controls="askLog"
+      aria-orientation="vertical"
+      aria-label="Resize chat"
+      title="Drag to resize · Double-click to reset"
+    ></div>
+    <div class="row askTitle">
+      <svg aria-hidden="true" class="chatMark" viewBox="0 0 24 24">
+        <path d="M2 13h5l4-9 4 16 3-7h4" />
+      </svg>
+      <div>
+        <h2 id="askTitle">Ask Garmin</h2>
+        <small id="askModel"></small>
+      </div>
+      <button id="askReset" title="New chat" aria-label="New chat">
+        <svg aria-hidden="true" class="" viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14" />
+        </svg></button
+      ><button
+        id="askSettings"
+        title="Chat settings"
+        aria-label="Chat settings"
+      >
+        <svg aria-hidden="true" class="" viewBox="0 0 24 24">
+          <path d="M4 7h6m4 0h6M4 17h10m4 0h2M10 4v6m6 4v6" />
+        </svg></button
+      ><button id="askWide" title="Expand chat" aria-label="Expand chat">
+        <svg aria-hidden="true" class="" viewBox="0 0 24 24">
+          <path d="M4 10V4h6m4 16h6v-6M4 4l6 6m4 4 6 6" />
+        </svg></button
+      ><button id="askDock" title="Dock to right" aria-label="Dock to right">
+        <svg aria-hidden="true" class="" viewBox="0 0 24 24">
+          <path d="M3 4h18v16H3zM14 4v16" />
+        </svg></button
+      ><button id="askClose" title="Close chat" aria-label="Close chat">
+        <svg aria-hidden="true" class="" viewBox="0 0 24 24">
+          <path d="M6 6l12 12M6 18 18 6" />
+        </svg>
+      </button>
+    </div>
+    <div id="askLog" aria-live="polite"></div>
+    <form id="askForm" hidden>
+      <div class="row">
+        <textarea
+          rows="2"
+          placeholder="Ask about your training, sleep or recovery…"
+          aria-label="Question"
+          maxlength="2400"
+          required
+          id="askText"
+        ></textarea
+        ><button id="askSend" aria-label="Send" title="Send">
+          <svg aria-hidden="true" class="" viewBox="0 0 24 24">
+            <path d="M12 20V4m-7 7 7-7 7 7" />
+          </svg>
+        </button>
       </div>
     </form>
   </dialog>
@@ -2890,7 +4270,7 @@
       numbers: "en-GB",
       range: "30",
       trendRange: "365",
-      scale: "95",
+      scale: "99",
       scope: "activity",
       speed: "pace",
       means: true,
@@ -2987,7 +4367,9 @@
             ? Math.min(99, Math.floor((job.processed / job.total) * 100))
             : null;
       const heading = complete
-        ? "History imported"
+        ? job.trainingOnly
+          ? "Training history checked"
+          : "History imported"
         : !info.polling
           ? "Polling paused"
           : job?.paused
@@ -2997,7 +4379,9 @@
               : discovering
                 ? "Finding available dates"
                 : job
-                  ? "Importing history"
+                  ? job.trainingOnly
+                    ? "Importing training history"
+                    : "Importing history"
                   : info.status?.ok === false && !info.status.login
                     ? "Waiting for Garmin"
                     : "Importing latest day";
@@ -3008,8 +4392,9 @@
             ? fmt(job.total) + " days found"
             : fmt(job.processed) + " of " + fmt(job.total) + " days") +
             " · " +
-            fmt(job.activities) +
-            " activities",
+            (job.trainingOnly
+              ? fmt(job.trainingFound) + " days recovered"
+              : fmt(job.activities) + " activities"),
         );
         if (job.current)
           details.push(
@@ -3060,6 +4445,10 @@
         $("#historyDays").disabled =
           active || $("#historyPreset").value !== "custom";
         $("#startImport").hidden = !info.imported;
+        $("#trainingHistory").hidden =
+          !info.imported ||
+          !(info.mobile ?? syncSettings.mobile) ||
+          (info.personal ?? syncSettings.personal);
         $("#historyHelp").textContent =
           info.progress?.days === 0
             ? "All data checks Garmin again for older records. Existing data is kept."
@@ -3068,7 +4457,12 @@
               : "Choose how far back to import after connecting.";
       }
       const refresh =
-        watchingHistory && (!active || (!lastProgress && info.progress));
+        watchingHistory &&
+        (!active ||
+          (!lastProgress && info.progress) ||
+          (page === "Training" &&
+            info.progress?.trainingOnly &&
+            info.progress.processed !== lastProgress?.processed));
       lastProgress = info.progress;
       watchingHistory = active;
       clearTimeout(historyTimer);
@@ -3084,7 +4478,8 @@
         button.closest(".importProgress")?.querySelector(".importProblem") ||
         $("#importError");
       error.textContent = "";
-      if (action === "start" && !historyRange.valid()) return;
+      if (["start", "training"].includes(action) && !historyRange.valid())
+        return;
       button.disabled = true;
       try {
         const r = await fetch("/history", {
@@ -3116,6 +4511,8 @@
         button.disabled = false;
       }
     }
+    $("#fillTraining").onclick = (e) =>
+      historyAction(e.currentTarget, "training");
     $("#startImport").onclick = (e) => historyAction(e.currentTarget, "start");
     let syncSettings;
     const settings = $("#preferences"),
@@ -3198,7 +4595,13 @@
           !selected;
       }
       $(".configBody").scrollTop = 0;
-      const shared = tab.id === "tabSync" || tab.id === "tabAccess";
+      const ai = tab.id === "tabAI";
+      $(".actions").hidden = ai;
+      if (ai) {
+        aiMode(false);
+        loadAI();
+      }
+      const shared = ai || tab.id === "tabSync" || tab.id === "tabAccess";
       $("#defaults").hidden = shared;
       $("#configScope").textContent = shared
         ? "Applies to everyone on this server."
@@ -3230,7 +4633,7 @@
       },
       true,
     );
-    function openSettings() {
+    function openSettings(trainingDays) {
       let maps = true;
       try {
         maps = localStorage.getItem("pulse-map") !== "off";
@@ -3262,9 +4665,22 @@
           $("#interval").value = i.interval || 5;
           keyFields();
           $("#poll").checked = i.polling;
-          historyRange.init(i.imported ? 0 : i.history, i.imported);
+          const forTraining = Number.isInteger(trainingDays) && i.imported;
+          historyRange.init(
+            forTraining ? trainingDays : i.imported ? 0 : i.history,
+            i.imported,
+          );
           $("#serverNote").textContent = "";
           updateImports(i);
+          if (forTraining && settings.open && !$("#panelSync").hidden) {
+            const target = historyActive(i)
+              ? $("#syncProgress")
+              : i.personal
+                ? $("#manage")
+                : $("#fillTraining");
+            target.scrollIntoView({ block: "center" });
+            target.focus({ preventScroll: true });
+          }
           $("#manage span").textContent = !i.connected
             ? "Connect ›"
             : !i.polling
@@ -3294,6 +4710,7 @@
     };
     settingsForm.onsubmit = async (e) => {
       e.preventDefault();
+      if (!$("#panelAI").hidden) return;
       if (syncSettings && $("#protect").checked !== !!syncSettings.protected) {
         const enable = $("#protect").checked,
           key = $("#dashKey").value;
@@ -3353,6 +4770,992 @@
       settings.close();
       load(true);
     };
+    const askBox = $("#askBox"),
+      logBox = $("#askLog"),
+      aiNotice = $("#aiNotice"),
+      askText = $("#askText");
+    let aiInfo = {},
+      messages = [],
+      pendingChat = null,
+      chatIdentity = "";
+    async function aiFetch(path, body, signal) {
+      const response = await fetch("/api/ai" + path, {
+        method: body ? "POST" : "GET",
+        cache: "no-store",
+        headers: body
+          ? { "Content-Type": "application/json", "X-Garmin-Setup": "1" }
+          : {},
+        body: body ? JSON.stringify(body) : undefined,
+        signal,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok)
+        throw Error(
+          data.error || "Could not reach the assistant. Check your connection.",
+        );
+      return data;
+    }
+    const keyPages = {
+      openai: ["OpenAI API keys", "https://platform.openai.com/api-keys"],
+      anthropic: [
+        "Anthropic API keys",
+        "https://platform.claude.com/keys/api-keys",
+      ],
+      gemini: ["Google AI Studio keys", "https://aistudio.google.com/apikey"],
+      openrouter: [
+        "OpenRouter API keys",
+        "https://openrouter.ai/settings/keys",
+      ],
+      azure: [
+        "Azure resources",
+        "https://portal.azure.com/#browse/Microsoft.CognitiveServices%2Faccounts",
+      ],
+    };
+    const providerField = settingsForm.elements.namedItem("aiProvider");
+    const providerName = () =>
+      $("#providerCards input:checked").getAttribute("aria-label");
+    function aiMode(mcp) {
+      $("#providerSection").hidden = mcp;
+      $("#mcpSection").hidden = !mcp;
+      $("#mcpMode").setAttribute("aria-pressed", mcp);
+      $("#builtInMode").setAttribute("aria-pressed", !mcp);
+      aiNotice.textContent = "";
+      $(".configBody").scrollTop = 0;
+    }
+    $("#mcpMode").onclick = () => aiMode(true);
+    $("#builtInMode").onclick = () => aiMode(false);
+    let modelOnly = false;
+    function editProvider(edit, quick = false) {
+      modelOnly = quick;
+      $("#aiSteps").hidden = quick;
+      $("#modelContext").hidden = !quick;
+      if (quick)
+        $("#modelContext").textContent =
+          providerName() +
+          " · Using the saved connection. The current model stays active until the test succeeds. Provider charges may apply.";
+      $("#aiBack").hidden = quick;
+      $("#aiReview").textContent = quick
+        ? "Test and save"
+        : "Review connection →";
+      $("#wizardAI").hidden = !edit;
+      $("#connectionSummary").hidden = edit;
+      $("#aiCancel").hidden = !aiInfo.enabled;
+      $(".configBody").scrollTop = 0;
+    }
+    $("#aiChange").onclick = () => editProvider(true);
+    $("#aiCancel").onclick = () => renderAI(aiInfo);
+    $("#aiRetest").onclick = () => applyAI("test");
+    let catalog = [];
+    function stepAI(n) {
+      closeModels();
+      for (let i = 1; i <= 3; i++) {
+        $("#aiStep" + i).hidden = i !== n;
+        const li = $("#aiSteps").children[i - 1];
+        if (n === i) li.setAttribute("aria-current", "step");
+        else li.removeAttribute("aria-current");
+      }
+      aiNotice.textContent = "";
+      if (!$("#providerSection").hidden && !$("#panelAI").hidden)
+        $(".configBody").scrollTop = 0;
+    }
+    function draftAI() {
+      return {
+        provider: providerField.value,
+        base:
+          providerField.value === "azure" ? azureBase() : $("#aiBase").value,
+        model: $("#aiModel").value.trim(),
+        key: modelOnly ? "" : $("#aiKey").value,
+        effort: $("#aiEffort").value,
+        fast: $("#aiFast").checked,
+      };
+    }
+    function modelOptions(effort = "", fast = false) {
+      const { provider, model } = draftAI();
+      let levels = ["low", "medium", "high"];
+      let priority = false;
+      if (provider === "openai") {
+        if (/^gpt-[56]\./.test(model)) levels.push("xhigh");
+        if (/^gpt-6/.test(model)) levels.push("max");
+        if (/^gpt-5(-mini|-nano)?$/.test(model)) levels.unshift("minimal");
+        if (/^gpt-5\.[24]$/.test(model)) levels.unshift("none");
+        priority = /^gpt-(6|5\.[2456])/.test(model) && !/mini|nano/.test(model);
+        if (!/^(gpt-[56]|o[134])/.test(model)) levels = [];
+      } else if (provider === "anthropic") {
+        if (/^claude-(opus|sonnet)-[45]/.test(model)) levels.push("max");
+        else levels = [];
+        priority = /^claude-(opus-5|fable-5|mythos-5)/.test(model);
+      }
+      $("#aiEffort").replaceChildren(
+        new Option("Provider default", ""),
+        ...levels.map(
+          (v) =>
+            new Option(
+              v === "xhigh" ? "Extra high" : v[0].toUpperCase() + v.slice(1),
+              v,
+            ),
+        ),
+      );
+      $("#aiEffort").value = levels.includes(effort) ? effort : "";
+      $("#effortRow").hidden = !levels.length;
+      $("#fastRow").hidden = !priority;
+      $("#aiFast").checked = priority && fast;
+    }
+    const modelInput = $("#aiModel"),
+      modelList = $("#modelList");
+    let activeModel = -1;
+    function closeModels() {
+      activeModel = -1;
+      modelInput.removeAttribute("aria-activedescendant");
+      modelInput.setAttribute("aria-expanded", "false");
+      modelList.hidden = true;
+    }
+    function chooseModel(id) {
+      modelInput.value = id;
+      $("#catalogNote").textContent =
+        "Choose a different model by clicking the field.";
+      closeModels();
+      modelOptions();
+    }
+    function fillModels(all = false) {
+      closeModels();
+      const q = all ? "" : modelInput.value.trim().toLowerCase();
+      const matches = catalog.filter((id) => id.toLowerCase().includes(q));
+      if (catalog.length)
+        $("#catalogNote").textContent = matches.length
+          ? matches.length +
+            " suggestions · Newest first where dated. You can also enter an exact ID."
+          : "No matches. Continue to try this exact ID.";
+      if (!matches.length) return;
+      modelList.replaceChildren(
+        ...matches.map((id, i) => {
+          const el = document.createElement("div");
+          el.id = "suggestion-" + i;
+          el.setAttribute("role", "option");
+          el.textContent = id;
+          el.onmousedown = (e) => e.preventDefault();
+          el.onclick = () => chooseModel(id);
+          return el;
+        }),
+      );
+      modelList.hidden = false;
+      modelList.scrollTop = 0;
+      modelInput.setAttribute("aria-expanded", "true");
+    }
+    modelInput.onfocus = () => fillModels(true);
+    modelInput.onclick = () => {
+      if (modelList.hidden) fillModels(true);
+    };
+    modelInput.oninput = () => {
+      fillModels();
+      modelOptions();
+    };
+    // Keep the form stationary until a pointer click on the next control completes.
+    document.addEventListener("click", (event) => {
+      if (!modelList.hidden && event.target !== modelInput) closeModels();
+    });
+    modelInput.addEventListener("keydown", (event) => {
+      if (event.key === "Tab") closeModels();
+    });
+    modelInput.onkeydown = (e) => {
+      if (e.isComposing) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (modelList.hidden) fillModels();
+        if (modelList.hidden) return;
+        const items = modelList.children;
+        items[activeModel]?.setAttribute("aria-selected", "false");
+        activeModel =
+          e.key === "ArrowDown"
+            ? Math.min(items.length - 1, activeModel + 1)
+            : activeModel < 0
+              ? items.length - 1
+              : Math.max(0, activeModel - 1);
+        const item = items[activeModel];
+        item.setAttribute("aria-selected", "true");
+        modelInput.setAttribute("aria-activedescendant", item.id);
+        item.scrollIntoView({ block: "nearest" });
+      } else if (
+        !modelList.hidden &&
+        (e.key === "Escape" || (e.key === "Enter" && activeModel >= 0))
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === "Enter")
+          chooseModel(modelList.children[activeModel].textContent);
+        else closeModels();
+      }
+    };
+    $("#aiBack").onclick = () => stepAI(1);
+    $("#aiEdit").onclick = () => stepAI(2);
+    $("#aiFind").onclick = () => findModels(false);
+    $("#changeModel").onclick = () => findModels(true);
+    async function findModels(quick) {
+      if (aiBusy) return;
+      aiBusy = true;
+      const fields = $("#providerSection").querySelectorAll(
+        "button,input,select",
+      );
+      if (quick) $("#aiKey").value = "";
+      const trigger = quick ? $("#changeModel") : $("#aiFind");
+      const caption = trigger.textContent;
+      fields.forEach((x) => (x.disabled = true));
+      trigger.textContent = "Finding models…";
+      try {
+        const data = await aiFetch("", { ...draftAI(), action: "models" });
+        catalog = data.models;
+        $("#catalogNote").textContent = catalog.length
+          ? catalog.length +
+            " suggestions · Newest first where dated. You can also enter an exact ID."
+          : (data.warning || "No suggestions available.") +
+            " Enter the model ID.";
+        editProvider(true, quick);
+        stepAI(2);
+      } catch (e) {
+        aiNotice.textContent = e.message;
+        aiNotice.scrollIntoView({ block: "nearest" });
+      } finally {
+        aiBusy = false;
+        fields.forEach((x) => (x.disabled = false));
+        trigger.textContent = caption;
+        if (!$("#aiStep2").hidden && !$("#wizardAI").hidden) {
+          modelInput.focus();
+          modelInput.select();
+        }
+      }
+    }
+    $("#aiReview").onclick = () => {
+      const d = draftAI();
+      if (!d.model) {
+        modelInput.focus();
+        aiNotice.textContent = "Choose or enter a model.";
+        return;
+      }
+      if (modelOnly) return applyAI("save");
+      const summary = $("#aiSummary");
+      summary.replaceChildren();
+      for (const [label, value] of [
+        ["Provider", providerName()],
+        [
+          "Endpoint",
+          ["compatible", "azure"].includes(d.provider) ? d.base : null,
+        ],
+        ["Model", d.model],
+        ["Reasoning", $("#aiEffort").selectedOptions[0]?.text],
+        ["Fast mode", d.fast ? "On" : null],
+      ])
+        if (value) {
+          const dt = document.createElement("dt"),
+            dd = document.createElement("dd");
+          dt.textContent = label;
+          dd.textContent = value;
+          summary.append(dt, dd);
+        }
+      stepAI(3);
+    };
+    $("#providerSection").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.tagName === "INPUT") {
+        e.preventDefault();
+        ($("#aiStep1").hidden ? $("#aiReview") : $("#aiFind")).click();
+      }
+    });
+    function azureBase() {
+      return $("#aiAzure")
+        .value.trim()
+        .replace(/\/+$/, "")
+        .replace(
+          /^(https:\/\/[a-z0-9-]+\.openai\.azure\.com)$/i,
+          "$1/openai/v1",
+        );
+    }
+    function keyHint() {
+      const id = providerField.value,
+        local = id === "compatible",
+        azure = id === "azure";
+      $("#aiCustom").hidden = !local;
+      $("#azureField").hidden = !azure;
+      $("#modelLabel").textContent = azure ? "Deployment name" : "Model";
+      $("#aiModel").placeholder = azure
+        ? "Enter deployment name"
+        : "Search models or enter an ID";
+      $("#aiKeyLabel").textContent = local ? "API key (optional)" : "API key";
+      const link = $("#keyLink"),
+        info = keyPages[id];
+      link.hidden = !info;
+      if (info) {
+        link.textContent = info[0] + " ↗";
+        link.href = info[1];
+      } else {
+        link.removeAttribute("href");
+        link.textContent = "";
+      }
+      const reuse =
+        aiInfo.enabled &&
+        aiInfo.provider === id &&
+        (!(azure || local) || aiInfo.base === draftAI().base);
+      $("#aiKey").placeholder = reuse
+        ? "Leave blank to keep saved key"
+        : local
+          ? "Optional server key"
+          : "Paste your API key";
+      $("#aiReuse").textContent = local
+        ? "If required, get a key from your server administrator."
+        : "";
+    }
+    function switchProvider() {
+      $("#aiKey").value = "";
+      $("#aiModel").value = "";
+      aiNotice.textContent = "";
+      modelOptions();
+      keyHint();
+      if (
+        aiInfo.enabled &&
+        aiInfo.provider === providerField.value &&
+        (!["compatible", "azure"].includes(providerField.value) ||
+          aiInfo.base === draftAI().base)
+      ) {
+        $("#aiModel").value = aiInfo.model;
+        modelOptions(aiInfo.effort, aiInfo.fast);
+      }
+    }
+    $("#providerCards").onchange =
+      $("#aiBase").onchange =
+      $("#aiAzure").oninput =
+        switchProvider;
+    function clearToken() {
+      $("#mcpHeader").textContent = "";
+      $("#mcpSecret").hidden = true;
+      $("#mcpCopy").textContent = "Copy token";
+    }
+    settings.addEventListener("close", () => {
+      clearToken();
+      $("#aiKey").value = "";
+    });
+    function renderAI(data, change = true) {
+      aiInfo = data;
+      $("#askAI").hidden = !data.enabled;
+      $("#chatStatus").textContent = data.enabled ? "On" : "Off";
+      $("#mcpStatus").textContent = data.mcp
+        ? "Until " + new Date(data.expires * 1000).toLocaleDateString()
+        : "Off";
+      const endpoint = location.origin + "/api/mcp";
+      $("#mcpURL").textContent = endpoint;
+      const promptToken =
+        'read -rsp "Garmin MCP token: " GARMIN_MCP_TOKEN && echo';
+      document
+        .querySelectorAll(".tokenPrompt")
+        .forEach((el) => (el.textContent = promptToken));
+      $("#claudeSetup").textContent =
+        "claude mcp add --transport http --scope user garmin '" +
+        endpoint +
+        '\' --header "Authorization: Bearer $GARMIN_MCP_TOKEN"';
+      $("#codexSetup").textContent =
+        "export GARMIN_MCP_TOKEN\ncodex mcp add garmin --url '" +
+        endpoint +
+        "' --bearer-token-env-var GARMIN_MCP_TOKEN";
+      $("#aiOff").hidden = !data.enabled;
+      $("#mcpOff").hidden = !data.mcp;
+      $("#mcpIssue").textContent = data.mcp ? "Rotate token" : "Enable MCP";
+      if (change) {
+        providerField.value = data.provider || "openai";
+        $("#aiBase").replaceChildren(
+          ...data.endpoints.map((e) => new Option(e, e)),
+        );
+        if (data.base && data.provider === "compatible")
+          $("#aiBase").value = data.base;
+        $("#aiAzure").value = data.provider === "azure" ? data.base : "";
+        $("#aiModel").value = data.model || "";
+        modelOptions(data.effort, data.fast);
+        stepAI(1);
+        $("#aiKey").value = "";
+        keyHint();
+        editProvider(!data.enabled);
+        if (data.enabled) {
+          const dl = $("#activeChat");
+          dl.replaceChildren();
+          for (const [k, v] of [
+            ["Provider", providerName()],
+            ["Model", data.model],
+            ["Reasoning", data.effort || "Provider default"],
+            ["Fast mode", data.fast ? "On" : null],
+            [
+              "Endpoint",
+              ["azure", "compatible"].includes(data.provider)
+                ? data.base
+                : null,
+            ],
+          ]) {
+            if (!v) continue;
+            const dt = document.createElement("dt"),
+              dd = document.createElement("dd");
+            dt.textContent = k;
+            dd.textContent = v;
+            dl.append(dt, dd);
+          }
+        }
+      }
+    }
+    let aiBusy = false;
+    async function loadAI() {
+      if (aiBusy) return;
+      aiNotice.textContent = "Checking settings…";
+      try {
+        renderAI(await aiFetch(""));
+        aiNotice.textContent = "";
+      } catch (e) {
+        aiNotice.textContent = e.message;
+      }
+    }
+    async function applyAI(action) {
+      if (aiBusy) return;
+      if (
+        action === "issue" &&
+        aiInfo.mcp &&
+        !confirm("Rotate the token? Existing MCP clients will lose access.")
+      )
+        return;
+      if (
+        action === "disable" &&
+        !confirm("Disable chat and remove the saved provider key?")
+      )
+        return;
+      aiBusy = true;
+      const controls = $("#panelAI").querySelectorAll("input,select,button");
+      controls.forEach((b) => (b.disabled = true));
+      aiNotice.textContent = ["save", "test"].includes(action)
+        ? "Testing tool support…"
+        : "Saving…";
+      aiNotice.scrollIntoView({ block: "nearest" });
+      try {
+        const data = await aiFetch(
+          "",
+          action === "save" ? { action, ...draftAI() } : { action },
+        );
+        const token = data.token;
+        delete data.token;
+        renderAI(data, action === "save" || action === "disable");
+        if (action === "disable" || action === "save") {
+          messages = [];
+          logBox.replaceChildren();
+          pendingChat?.abort();
+          askBox.close();
+        }
+        if (action === "issue" || action === "revoke") clearToken();
+        if (token && settings.open) {
+          $("#mcpHeader").textContent = "Bearer " + token;
+          $("#mcpSecret").hidden = false;
+        }
+        aiNotice.textContent = {
+          save: "Connection verified and saved.",
+          disable: "Chat disabled.",
+          test: "Connection and tool calling verified.",
+          issue: "Token shown once. Save it before closing Config.",
+          revoke: "MCP access revoked.",
+        }[action];
+      } catch (e) {
+        aiNotice.textContent = e.message;
+      } finally {
+        aiBusy = false;
+        controls.forEach((b) => (b.disabled = false));
+        aiNotice.scrollIntoView({ block: "nearest" });
+      }
+    }
+    $("#aiTest").onclick = () => applyAI("save");
+    $("#aiOff").onclick = () => applyAI("disable");
+    $("#mcpIssue").onclick = () => applyAI("issue");
+    $("#mcpOff").onclick = () => applyAI("revoke");
+    $("#mcpCopy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(
+          $("#mcpHeader").textContent.slice(7),
+        );
+        $("#mcpCopy").textContent = "Copied";
+      } catch {
+        aiNotice.textContent =
+          "Select the token manually. Clipboard access requires HTTPS or localhost.";
+      }
+    };
+    // Keep generated drawings out of the page DOM. Rebuild static shapes only,
+    // then display the result in the browser's isolated image context.
+    function chartPreview(source) {
+      if (source.length > 64000 || /<!DOCTYPE|<!ENTITY|<\?/i.test(source))
+        return null;
+      const ns = "http://www.w3.org/2000/svg";
+      const doc = new DOMParser().parseFromString(source, "image/svg+xml");
+      const original = doc.documentElement;
+      if (
+        original.nodeName !== "svg" ||
+        doc.querySelector("parsererror") ||
+        doc.getElementsByTagName("*").length > 800
+      )
+        return null;
+      const tags = new Set(
+        "svg title desc g path rect circle ellipse line polyline polygon text tspan defs linearGradient radialGradient stop".split(
+          " ",
+        ),
+      );
+      const attrs = new Set(
+        "viewBox id x y dx dy x1 y1 x2 y2 cx cy r rx ry width height d points transform fill stroke opacity stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-opacity fill-opacity fill-rule text-anchor dominant-baseline font-family font-weight font-size font-style letter-spacing offset stop-color stop-opacity gradientUnits gradientTransform color".split(
+          " ",
+        ),
+      );
+      function copy(node, depth) {
+        if (
+          depth > 32 ||
+          !tags.has(node.nodeName) ||
+          (node.namespaceURI && node.namespaceURI !== ns)
+        )
+          throw Error();
+        const clean = document.createElementNS(ns, node.nodeName);
+        for (const { name, value } of node.attributes) {
+          if (!attrs.has(name)) continue;
+          if (
+            /[\\:;<>/]/.test(value) ||
+            (/url/i.test(value) && !/^url\(#[\w-]+\)$/.test(value))
+          )
+            throw Error();
+          clean.setAttribute(name, value);
+        }
+        for (const child of node.childNodes) {
+          if (child.nodeType === 1) clean.append(copy(child, depth + 1));
+          else if (child.nodeType === 3) clean.append(child.data);
+        }
+        return clean;
+      }
+      try {
+        const svg = copy(original, 0);
+        if (!svg.hasAttribute("viewBox")) {
+          const w = parseFloat(svg.getAttribute("width")) || 640,
+            h = parseFloat(svg.getAttribute("height")) || 340;
+          svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+        }
+        const box = svg
+          .getAttribute("viewBox")
+          .trim()
+          .split(/[ ,\s]+/)
+          .map(Number);
+        if (
+          box.length !== 4 ||
+          !box.every(Number.isFinite) ||
+          box[2] <= 0 ||
+          box[3] <= 0
+        )
+          return null;
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        if (!svg.hasAttribute("font-family"))
+          svg.setAttribute("font-family", "system-ui,sans-serif");
+        const img = new Image();
+        img.alt = svg.querySelector("title")?.textContent || "Generated chart";
+        img.src =
+          "data:image/svg+xml;charset=utf-8," +
+          encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chartPreview";
+        btn.title = "Enlarge chart";
+        btn.append(img);
+        btn.onclick = () => {
+          const dialog = document.createElement("dialog");
+          dialog.className = "chartZoom";
+          dialog.setAttribute("aria-label", img.alt);
+          const close = document.createElement("button");
+          close.textContent = "Close";
+          dialog.append(close, img.cloneNode());
+          dialog.onclick = () => dialog.close();
+          dialog.onclose = () => dialog.remove();
+          document.body.append(dialog);
+          dialog.showModal();
+        };
+        return btn;
+      } catch {
+        return null;
+      }
+    }
+    function renderChatCharts(fragment) {
+      let count = 0;
+      for (const block of fragment.querySelectorAll("pre > code")) {
+        const source = block.textContent.trim();
+        if (!/^<svg\b/i.test(source)) continue;
+        const preview = count++ < 5 && chartPreview(source);
+        if (preview) block.parentElement.replaceWith(preview);
+        else
+          block.parentElement.replaceWith(
+            "Chart unavailable. Ask for a simpler static SVG.",
+          );
+      }
+    }
+    function chatEntry(tag, text, cls = "") {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = text;
+      logBox.append(el);
+      return el;
+    }
+    function resetChat() {
+      pendingChat?.abort();
+      pendingChat = null;
+      messages = [];
+      askText.value = "";
+      $("#askSend").disabled = false;
+      logBox.replaceChildren();
+      if (!aiInfo.enabled) {
+        chatEntry(
+          "p",
+          "Connect a model to ask questions about your Garmin history.",
+        );
+        chatEntry(
+          "small",
+          "Choose a provider or your own local server. Chat only reads recorded data when you ask.",
+        );
+        chatEntry("button", "Set up chat").onclick = openAISettings;
+        return;
+      }
+      const welcome = chatEntry(
+        "p",
+        "What would you like to explore?",
+        "welcome",
+      );
+      welcome.insertAdjacentHTML(
+        "afterbegin",
+        '<svg viewBox="0 0 100 30" aria-hidden="true"><path d="M1 18h15l4-5 5 10 8-21 7 26 6-14 3 4h11l6-9 6 9h27"/></svg>',
+      );
+      const symbols = [
+        "M2 17l7-9 5 6 4-5 4 8",
+        "M4 19V9m8 10V4m8 15v-7",
+        "M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z",
+        "M2 12h5l3-8 4 16 3-8h5",
+      ];
+
+      const starters = [
+        ...(page === "Activities" && selected
+          ? ["Compare this activity with my last similar workout."]
+          : []),
+        "How far did I run each month this year?",
+        "Compare sleep and resting heart rate over the last four weeks.",
+        "When was my heart rate highest yesterday?",
+      ];
+      for (const [i, q] of starters.entries()) {
+        const starter = chatEntry("button", q, "starter");
+        starter.insertAdjacentHTML(
+          "afterbegin",
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+            symbols.at(i - starters.length) +
+            '"/></svg>',
+        );
+        starter.onclick = () => {
+          askText.value = q;
+          askText.focus();
+        };
+      }
+    }
+    function openAISettings() {
+      askBox.close();
+      openSettings();
+      showTab($("#tabAI"));
+      aiMode(false);
+    }
+    $("#askSettings").onclick = openAISettings;
+    $("#askReset").onclick = resetChat;
+    $("#askClose").onclick = () => askBox.close();
+    aiFetch("")
+      .then((data) => {
+        if (!aiInfo.provider) $("#askAI").hidden = !data.enabled;
+      })
+      .catch(() => {});
+    const grip = $("#chatGrip"),
+      dockButton = $("#askDock");
+    let chatLayout = {},
+      chatDrag = null;
+    try {
+      chatLayout = JSON.parse(localStorage.getItem("garmin-chat-layout")) || {};
+    } catch {}
+    function saveChatLayout() {
+      try {
+        localStorage.setItem("garmin-chat-layout", JSON.stringify(chatLayout));
+      } catch {}
+    }
+    function layoutChat() {
+      const view = document.documentElement.clientWidth;
+      const dock = askBox.open && !!chatLayout.dock && view >= 960;
+      const max = dock ? Math.min(850, view - 610) : Math.min(1000, view - 36);
+      const width = Math.max(
+        330,
+        Math.min(
+          max,
+          Number(dock ? chatLayout.side : chatLayout.width) ||
+            (dock ? 400 : 440),
+        ),
+      );
+      const height = Math.max(
+        300,
+        Math.min(innerHeight - 100, Number(chatLayout.height) || 640),
+      );
+      const wasDocked = document.body.classList.contains("chatDocked");
+      document.body.style.setProperty("--dockW", width + "px");
+      document.body.classList.toggle("chatDocked", dock);
+      askBox.style.setProperty("--chatW", width + "px");
+      askBox.style.setProperty("--chatH", height + "px");
+      for (const [button, pressed, label] of [
+        [dockButton, dock, dock ? "Float chat" : "Dock to right"],
+        [
+          $("#askWide"),
+          askBox.classList.contains("wide"),
+          askBox.classList.contains("wide") ? "Shrink chat" : "Expand chat",
+        ],
+      ]) {
+        button.setAttribute("aria-pressed", pressed);
+        button.title = label;
+        button.setAttribute("aria-label", label);
+      }
+      grip.setAttribute("aria-valuemin", 330);
+      grip.setAttribute("aria-valuemax", max);
+      grip.setAttribute("aria-valuenow", askBox.offsetWidth);
+      if (wasDocked || dock) scheduleChartDraw();
+    }
+    dockButton.onclick = () => {
+      chatLayout.dock = !document.body.classList.contains("chatDocked");
+      layoutChat();
+      saveChatLayout();
+    };
+    function sizeChat(w, h) {
+      if (document.body.classList.contains("chatDocked")) {
+        chatLayout.side = Math.min(
+          +grip.getAttribute("aria-valuemax"),
+          Math.max(330, w),
+        );
+      } else {
+        askBox.classList.remove("wide");
+        chatLayout.width = Math.min(
+          +grip.getAttribute("aria-valuemax"),
+          Math.max(330, w),
+        );
+        chatLayout.height = Math.min(innerHeight - 100, Math.max(300, h));
+      }
+      layoutChat();
+    }
+    grip.onpointerdown = (e) => {
+      if (e.button !== 0 || chatDrag) return;
+      grip.setPointerCapture(e.pointerId);
+      chatDrag = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        w: askBox.offsetWidth,
+        h: askBox.offsetHeight,
+      };
+      document.body.classList.add("resizingChat");
+    };
+    grip.onpointermove = (e) => {
+      const d = chatDrag;
+      if (d?.id === e.pointerId)
+        sizeChat(d.w + d.x - e.clientX, d.h + d.y - e.clientY);
+    };
+    grip.onlostpointercapture = () => {
+      chatDrag = null;
+      document.body.classList.remove("resizingChat");
+      saveChatLayout();
+    };
+    grip.ondblclick = () => {
+      if (document.body.classList.contains("chatDocked"))
+        delete chatLayout.side;
+      else {
+        delete chatLayout.width;
+        delete chatLayout.height;
+        askBox.classList.remove("wide");
+      }
+      layoutChat();
+      saveChatLayout();
+    };
+    grip.onkeydown = (e) => {
+      const dx = Number(e.key === "ArrowLeft") - Number(e.key === "ArrowRight");
+      const dy = Number(e.key === "ArrowUp") - Number(e.key === "ArrowDown");
+      if (!dx && !dy) return;
+      e.preventDefault();
+      sizeChat(askBox.offsetWidth + dx * 20, askBox.offsetHeight + dy * 20);
+      saveChatLayout();
+    };
+    window.addEventListener("resize", () => {
+      if (askBox.open) layoutChat();
+    });
+    askBox.onclose = () => {
+      layoutChat();
+      $("#askAI").setAttribute("aria-expanded", "false");
+    };
+
+    $("#askWide").onclick = () => {
+      askBox.classList.toggle("wide");
+      layoutChat();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.key === "Escape" &&
+        askBox.open &&
+        !document.querySelector("dialog:modal")
+      )
+        askBox.close();
+    });
+    $("#askAI").onclick = async () => {
+      if (askBox.open) return askBox.close();
+      askBox.show();
+      layoutChat();
+      logBox.scrollTop = logBox.scrollHeight;
+      $("#askAI").setAttribute("aria-expanded", "true");
+      if (!window.marked && !$("#mdScript")) {
+        const script = document.createElement("script");
+        script.id = "mdScript";
+        script.src = "/chat-markdown.js";
+        script.onerror = () => script.remove();
+        document.head.append(script);
+      }
+      $("#askForm").hidden = true;
+      $("#askModel").textContent = "Checking connection…";
+      try {
+        const config = await aiFetch("");
+        const identity = JSON.stringify([
+          config.provider,
+          config.model,
+          config.base,
+        ]);
+        aiInfo = config;
+        $("#askAI").hidden = !config.enabled;
+        $("#askModel").textContent = config.enabled
+          ? config.model
+          : "Chat is off";
+        $("#askForm").hidden = !config.enabled;
+        if (!logBox.childElementCount || chatIdentity !== identity) resetChat();
+        chatIdentity = identity;
+        if (config.enabled) askText.focus();
+      } catch (e) {
+        $("#askModel").textContent = e.message;
+      }
+    };
+    askText.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        $("#askForm").requestSubmit();
+      }
+    };
+    $("#askForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const text = askText.value.trim();
+      if (!text || pendingChat) return;
+      if (!messages.length) logBox.replaceChildren();
+      chatEntry("p", text, "mine");
+      askText.value = "";
+      const busy = chatEntry("div", "Checking your records…", "replyStatus");
+      busy.setAttribute("role", "status");
+      busy.insertAdjacentHTML(
+        "afterbegin",
+        '<span class="replyDots" aria-hidden="true"><i></i><i></i><i></i></span>',
+      );
+      const controller = (pendingChat = new AbortController());
+      $("#askSend").disabled = true;
+      logBox.scrollTop = logBox.scrollHeight;
+      const history = [...messages.slice(-18), { role: "user", content: text }];
+      while (JSON.stringify(history).length > 14500 && history.length > 1)
+        history.splice(0, 2);
+      try {
+        const data = await aiFetch(
+          "/chat",
+          {
+            messages: history,
+            activity: page === "Activities" ? String(selected) : "",
+            imperial: units.imperial,
+          },
+          controller.signal,
+        );
+        busy.remove();
+        if (controller.signal.aborted) return;
+        const reply = chatEntry("div", data.answer, "answer");
+        if (window.marked && window.DOMPurify) {
+          try {
+            const renderer = new marked.Renderer();
+            renderer.html = () => "";
+            renderer.image = () => "";
+            // Normalize standalone SVG into literal code before Markdown parsing.
+            const markdown = data.answer.replace(
+              /^```[^\n]*\n[\s\S]*?^```[ \t]*$|<svg\b[^>]*>[\s\S]*?<\/svg>/gim,
+              (part) =>
+                part.startsWith("<")
+                  ? "\n\n```svg\n" + part + "\n```\n\n"
+                  : part,
+            );
+            const html = marked.parse(markdown, { renderer, gfm: true });
+            const safe = DOMPurify.sanitize(html, {
+              ALLOWED_TAGS: [
+                "p",
+                "br",
+                "blockquote",
+                "pre",
+                "code",
+                "strong",
+                "em",
+                "del",
+                "ul",
+                "ol",
+                "li",
+                "h1",
+                "h2",
+                "h3",
+                "h4",
+                "hr",
+                "table",
+                "thead",
+                "tbody",
+                "tr",
+                "th",
+                "td",
+              ],
+              ALLOWED_ATTR: [],
+              ALLOW_DATA_ATTR: false,
+              ALLOW_ARIA_ATTR: false,
+              RETURN_DOM_FRAGMENT: true,
+            });
+            renderChatCharts(safe);
+            if (safe.textContent.trim() || safe.querySelector(".chartPreview"))
+              reply.replaceChildren(safe);
+          } catch {
+            /* Plain text stays visible if Markdown fails. */
+          }
+        }
+        messages = [
+          ...history,
+          { role: "assistant", content: data.answer.slice(0, 3800) },
+        ];
+        if (data.sources.length) {
+          const details = chatEntry("details", ""),
+            summary = document.createElement("summary");
+          summary.textContent = "Data queries (" + data.sources.length + ")";
+          details.append(summary);
+          for (const s of data.sources) {
+            const row = document.createElement("small");
+            row.textContent = [
+              s.metric || s.tool,
+              s.start && s.start + " – " + s.end,
+              s.count != null ? s.count + " records" : "",
+              s.error ? "Unavailable" : "",
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            details.append(row);
+          }
+        } else chatEntry("small", "No Garmin data queried for this reply.");
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          busy.classList.add("failed");
+          busy.textContent = err.message;
+          if (!askText.value) askText.value = text;
+        }
+      } finally {
+        if (controller === pendingChat) {
+          pendingChat = null;
+          $("#askSend").disabled = false;
+          logBox.scrollTop = logBox.scrollHeight;
+          askText.focus();
+        }
+      }
+    };
+
     let sleepAnchor = null;
     let page = "Overview",
       generalDays = Number(prefs.range),
@@ -3439,10 +5842,20 @@
         .filter((r) => Number.isFinite(r[k]))
         .map((r) => [r.t, r[k] * scale]);
     }
-    function shape(points, w, h, min, max, base, span, bar = false) {
+    function shape(
+      points,
+      w,
+      h,
+      min,
+      max,
+      base,
+      span,
+      bar = false,
+      daily = false,
+    ) {
       let s = "",
         prev,
-        dp = Math.max(1, Math.ceil(points.length / (w * 1.6))),
+        dp = daily ? 1 : Math.max(1, Math.ceil(points.length / (w * 1.6))),
         stride = span / Math.max(1, points.length - 1);
       const xy = ([t, v]) => [
         +(((t - base) * w) / span).toFixed(1),
@@ -3453,7 +5866,10 @@
         const [x, y] = xy(p);
         s += bar
           ? "M" + x + " " + h + "V" + y
-          : (!prev || p[0] - prev > stride * dp * 4 ? "M" : "L") + x + " " + y;
+          : (!prev || p[0] - prev > (daily ? D : stride * dp * 4) ? "M" : "L") +
+            x +
+            " " +
+            y;
         prev = p[0];
       };
       for (let i = 0; i < points.length; i += dp) {
@@ -3556,34 +5972,32 @@
             : "";
         return `<article class="s${size}"><div class="row seriesHead"><h3>${name}</h3>${controls}<small>${unit}</small></div><div class="plot" data-i="${id}"></div></article>`;
       }
-      return (
-        '<article class="s' +
-        size +
-        '"><div class="row"><h3>' +
-        name +
-        "</h3><small>" +
-        unit +
-        '</small></div><div class="plot" data-i="' +
-        id +
-        (page === "Activities"
-          ? '"></div></article>'
-          : '"></div><div class="legend">' +
-            series
+      const stage = kind === "stage";
+      const keys =
+        !stage && series.length > 1
+          ? series
               .map(
-                ([label, c, a, summary]) =>
-                  '<span><i style="background:' +
-                  c +
-                  '"></i>' +
-                  (summary ??
-                    label +
-                      (a.length
-                        ? " &nbsp; " + fmt(a.at(-1)[1], precision)
-                        : "")) +
-                  "</span>",
+                ([label, color]) =>
+                  `<span><i style="background:${color}"></i>${esc(label)}</span>`,
               )
-              .join("") +
-            "</div></article>")
-      );
+              .join("")
+          : "";
+      let summary = series[0]?.[3] || unit;
+      if (series.length === 1 && series[0][0] === "Heart rate") {
+        const readings = series[0][2];
+        if (readings.length) {
+          const avg =
+            readings.reduce((sum, [, v]) => sum + v, 0) / readings.length;
+          const min = readings.reduce(
+            (low, [, v]) => Math.min(low, v),
+            Infinity,
+          );
+          summary = `Avg ${fmt(avg)} · Min ${fmt(min)} bpm`;
+          if (series[0][3]) summary += " · " + series[0][3];
+        }
+      }
+      const headerKeys = keys ? `<div class="legend">${keys}</div>` : "";
+      return `<article class="s${size}"><div class="row plotHead"><h3>${name}</h3>${headerKeys}<small>${esc(summary)}</small></div><div class="plot" data-i="${id}"></div>${stage ? '<div class="legend"></div>' : ""}</article>`;
     }
     const one = (
       title,
@@ -3629,6 +6043,9 @@
       activeTrack,
       movePin = () => {},
       disposeMap = () => {};
+    function raceTime(minutes, unit) {
+      return unit === "mm:ss" ? formatElapsed(minutes * 60000) : null;
+    }
     function paceText(v) {
       if (!Number.isFinite(v)) return "—";
       let s = Math.round(v * 60);
@@ -4488,6 +6905,14 @@
         );
       };
     }
+    function stepCeiling(peak, ticks) {
+      const raw = Math.max(1, peak / ticks);
+      const base = 10 ** Math.floor(Math.log10(raw));
+      const size = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(
+        (n) => n * base >= raw,
+      );
+      return Math.ceil(size * base) * ticks;
+    }
     function draw() {
       clearShared();
       plotGroup = [];
@@ -4583,20 +7008,22 @@
               "Total climb · ≈ estimated from elevation samples with a 2 m threshold";
           } else stat.textContent = unit;
         }
-        let all = series.flatMap((x) => x[2]);
+        const stepChart = kind === "stepIntervals";
+        // Keep the original counts for hover. Only bars determine the left scale.
+        let all = stepChart ? series[0][2] : series.flatMap((x) => x[2]);
         if (!all.length) {
           el.innerHTML = '<div class="empty">No samples in this period</div>';
           continue;
         }
         const limits = charts[el.dataset.i].limits;
-        const bars = kind == "bars",
+        const bars = kind == "bars" || stepChart,
           stage = kind == "stage",
           w = el.clientWidth || 350,
           h = el.closest("#hrCard")
             ? Math.max(164, Math.min(252, Math.round(innerWidth * 0.3) - 185))
-            : (w < 400 ? 164 : 184) + (shared || hidden ? 24 : 0),
-          left = stage ? 48 : 45,
-          W = w - left - (limits && showZones ? 26 : 12),
+            : (w < 400 ? 164 : 184) + (stage ? 0 : 24),
+          left = unit === "mm:ss" ? 65 : stage ? 48 : 45,
+          W = w - left - (stepChart ? 52 : limits && showZones ? 26 : 12),
           H = h - 29;
         let min = Infinity,
           max = -Infinity,
@@ -4609,18 +7036,35 @@
           b = Math.max(b, t);
         }
         const spec = charts[el.dataset.i];
-        const scale = +prefs.scale;
+        const scale = spec.verticalScale ?? +prefs.scale;
         let clipped = false;
-        if (
-          scale < 100 &&
+        const scalable =
           (shared || prefs.scope === "all") &&
           !bars &&
           !lap &&
-          !clipped &&
           !stage &&
           unit !== "/ 100" &&
-          all.length >= 40
-        ) {
+          (all.length >= 40 || spec.verticalScale != null);
+        if (scalable) {
+          const head = el.parentElement.querySelector(".row");
+          const picker = document.createElement("select");
+          picker.className = "scaleToggle";
+          picker.title = "Vertical scale";
+          picker.setAttribute(
+            "aria-label",
+            head.querySelector("h3").textContent + " vertical scale",
+          );
+          for (const n of [90, 95, 99, 100])
+            picker.add(new Option(n === 100 ? "Full" : n + "%", String(n)));
+          picker.value = String(scale);
+          picker.onchange = () => {
+            spec.verticalScale = +picker.value;
+            draw();
+            head.querySelector(".scaleToggle")?.focus({ preventScroll: true });
+          };
+          head.insertBefore(picker, head.querySelector("small"));
+        }
+        if (scalable && scale < 100) {
           const limits = series
             .filter((s) => s[2].length)
             .map(([, c, points]) => {
@@ -4631,25 +7075,12 @@
           const lo = Math.min(...limits.map((x) => x[0])),
             hi = Math.max(...limits.map((x) => x[1]));
           if (lo > min || hi < max) {
-            const head = el.parentElement.querySelector(".row");
-            const toggle = document.createElement("button");
-            toggle.className = "scaleToggle";
-            toggle.textContent = spec.full ? "Full" : scale + "%";
-            toggle.title = spec.full
-              ? "Use configured scale"
-              : "Show full range including outliers";
-            toggle.onclick = () => {
-              spec.full = !spec.full;
-              draw();
-            };
-            head.insertBefore(toggle, head.querySelector("small"));
-            if (!spec.full) {
-              min = lo;
-              max = hi;
-              clipped = true;
-            }
+            min = lo;
+            max = hi;
+            clipped = true;
           }
         }
+        if (spec.trainingRange) [a, b] = spec.trainingRange;
         if (stage) b = Math.max(b, ...all.map((p) => p[2]));
         if (shared) [a, b] = zoomRange || fullRange;
         else if (a == b) {
@@ -4691,8 +7122,21 @@
           min = 0;
           max = 3;
         }
+        if (unit === "mm:ss") {
+          const hours = (v) => Math.round(v * 60) >= 3600;
+          el.parentElement.querySelector(".row small").textContent = hours(min)
+            ? "h:mm:ss"
+            : hours(max)
+              ? "mm:ss / h:mm:ss"
+              : "mm:ss";
+        }
+        // Overnight HRV often ends one sample before the recorded wake time.
+        if (spec.wake > b && spec.wake - b <= 5 * 60000) b = spec.wake;
         const bw = Math.min(24, (W / Math.max(1, all.length)) * 0.73);
-        if (bars) {
+        if (stepChart && all.length > 1) {
+          // Garmin timestamps each interval at its start. Draw bars in the interval centre.
+          b += 15 * 60000;
+        } else if (bars) {
           let dt = (((b - a) * bw) / W) * 0.7;
           a -= dt;
           b += dt;
@@ -4700,13 +7144,29 @@
         let span = b - a,
           html = "",
           axis = (t) =>
-            shared ? elapsed(t) : span > D * 1.5 ? date(t) : clock(t),
+            shared
+              ? elapsed(t)
+              : spec.trainingRange
+                ? date(
+                    t,
+                    span > 365 * D
+                      ? { month: "short", year: "2-digit" }
+                      : undefined,
+                    "UTC",
+                  )
+                : span > D * 1.5
+                  ? date(t)
+                  : clock(t),
           levels = ["Deep", "Light", "REM", "Awake"];
 
         if (limits && showZones)
           html += zoneBands(limits, min, max, left, W, H);
         const stageColors = [indigo, blue, forest, orange];
         const ticks = stage ? 3 : 4;
+        const totalMax = stepChart
+          ? stepCeiling(series[1][2].at(-1)[1], ticks)
+          : 0;
+        if (stepChart) max = stepCeiling(max, ticks);
         for (let i = 0; i <= ticks; i++) {
           let y = stage ? 5 + ((i + 0.5) * H) / 4 : (i * H) / ticks + 5;
           html +=
@@ -4721,15 +7181,25 @@
             '" y="' +
             (y + 4) +
             '" text-anchor="end">' +
-            (stage
-              ? levels[3 - i]
-              : unit == units.pace
-                ? paceText(i === ticks ? min : max - ((max - min) * i) / ticks)
-                : fmt(
-                    i === ticks ? min : max - ((max - min) * i) / ticks,
-                    max - min < 4 ? 2 : max - min < 15 ? 1 : 0,
-                  )) +
+            (stepChart
+              ? `<tspan style="fill:${series[0][1]}">${fmt((max * (ticks - i)) / ticks)}</tspan>`
+              : stage
+                ? levels[3 - i]
+                : unit === units.pace
+                  ? paceText(
+                      i === ticks ? min : max - ((max - min) * i) / ticks,
+                    )
+                  : (raceTime(
+                      i === ticks ? min : max - ((max - min) * i) / ticks,
+                      unit,
+                    ) ??
+                    fmt(
+                      i === ticks ? min : max - ((max - min) * i) / ticks,
+                      max - min < 4 ? 2 : max - min < 15 ? 1 : 0,
+                    ))) +
             "</text>";
+          if (stepChart)
+            html += `<text x="${left + W + 8}" y="${y + 4}" style="fill:${series[1][1]}">${fmt((totalMax * (ticks - i)) / ticks)}</text>`;
         }
         let n = w < 400 ? 3 : 5;
         for (let i = 0; i < n; i++)
@@ -4826,14 +7296,34 @@
               .join("");
             continue;
           }
-          let p = shape(points, W, H, min, max, a, span, bars);
+          const cumulative = stepChart && points === series[1][2];
+          const top = cumulative ? totalMax : max;
+          const origin = stepChart && all.length > 1 ? a - 7.5 * 60000 : a;
+          let p = shape(
+            points,
+            W,
+            H,
+            min,
+            top,
+            origin,
+            span,
+            bars && !cumulative,
+            !!spec.trainingRange,
+          );
           html += '<g transform="translate(' + left + ' 5)">';
+          if (spec.trainingRange && points.length > 1) {
+            for (const [i, [t, v]] of points.entries()) {
+              if (t - points[i - 1]?.[0] <= D || points[i + 1]?.[0] - t <= D)
+                continue;
+              html += `<circle cx="${((t - a) * W) / span}" cy="${((top - v) * H) / (top - min)}" r="2" fill="${c}"/>`;
+            }
+          }
           if (points.length === 1)
             html +=
               '<circle cx="' +
               ((points[0][0] - a) * W) / span +
               '" cy="' +
-              ((max - points[0][1]) * H) / (max - min) +
+              ((top - points[0][1]) * H) / (top - min) +
               '" r="4" fill="' +
               c +
               '"/>';
@@ -4842,7 +7332,8 @@
             !(limits && showZones) &&
             series.length == 1 &&
             !stage &&
-            (!shared || (points[0][0] === a && points.at(-1)[0] === b)) &&
+            (!(shared || spec.trainingRange) ||
+              (points[0][0] === a && points.at(-1)[0] === b)) &&
             p.split("M").length === 2
           ) {
             let id = "p" + uid++;
@@ -4869,10 +7360,15 @@
             '" stroke="' +
             c +
             '" stroke-width="' +
-            (bars ? bw : stage ? 3 : 1.75) +
+            (cumulative ? 2 : bars ? bw : stage ? 3 : 1.75) +
             '" fill="none" stroke-linejoin="round"/></g>';
         }
         if (clipped) html += "</g>";
+        if (spec.wake >= a && spec.wake <= b) {
+          const x = left + (W * (spec.wake - a)) / span;
+          const right = x > left + W / 2;
+          html += `<g class="wakeMarker"><path d="M${x} 5v${H}" stroke="var(--fg)" stroke-opacity=".34" stroke-dasharray="3 4"/><text x="${x + (right ? -6 : 6)}" y="16" text-anchor="${right ? "end" : "start"}">Wake ${esc(clock(spec.wake))}</text></g>`;
+        }
         if (shared && charts[el.dataset.i].metric !== "altitude") {
           const velocity = charts[el.dataset.i].velocity;
           const averages = [];
@@ -4923,7 +7419,9 @@
         }
         el.innerHTML =
           "<svg " +
-          (shared || hidden ? 'style="height:' + h + 'px" ' : "") +
+          'style="height:' +
+          h +
+          'px" ' +
           'viewBox="0 0 ' +
           w +
           " " +
@@ -4978,7 +7476,13 @@
             );
             selectDay(iso(nearest));
           };
-          const legend = el.nextElementSibling;
+          const head = el.parentElement.querySelector(".plotHead");
+          let legend = head.querySelector(".legend");
+          if (!legend) {
+            legend = document.createElement("div");
+            legend.className = "legend";
+            head.insertBefore(legend, head.querySelector("small"));
+          }
           legend.innerHTML = series
             .map(([label, c, points]) => {
               const point = points.find((p) => p[0] === active);
@@ -5037,7 +7541,9 @@
             let p = points[lo];
             if (
               lo &&
-              (stage || Math.abs(points[lo - 1][0] - t) < Math.abs(p[0] - t))
+              (stepChart
+                ? p[0] > t
+                : stage || Math.abs(points[lo - 1][0] - t) < Math.abs(p[0] - t))
             )
               p = points[lo - 1];
             samples.push([label, c, p]);
@@ -5047,11 +7553,20 @@
             )
               nearestTime = p[0];
           }
+          if (spec.trainingRange && Math.abs(nearestTime - t) > D / 2) {
+            tip.hidden = true;
+            cross.removeAttribute("d");
+            return;
+          }
           if (!stage) {
-            s = `<small>${date(nearestTime)} · ${clock(nearestTime)}</small>`;
+            s = spec.trainingRange
+              ? `<small>${date(nearestTime, { day: "numeric", month: "short", year: "numeric" }, "UTC")}</small>`
+              : `<small>${date(nearestTime)} · ${clock(nearestTime)}</small>`;
             for (const [label, c, p] of samples) {
               const value =
-                p[0] === nearestTime ? fmt(p[1], precision) + " " + unit : "—";
+                p[0] !== nearestTime
+                  ? "—"
+                  : (raceTime(p[1], unit) ?? fmt(p[1], precision) + " " + unit);
               s += `<b style="color:${c}">${label === "Latest" ? "" : label + " · "}${value}</b>`;
             }
           }
@@ -5811,11 +8326,26 @@
       mapObserver = new ResizeObserver(fit);
       mapObserver.observe(el);
     }
+    function stepIntervals(rows) {
+      const intervals = line(rows, "stepscount").filter(([, v]) => v >= 0);
+      let total = 0;
+      const cumulative = intervals.map(([t, v]) => [t, (total += v)]);
+      return panel(
+        "Steps per 15 minutes",
+        [
+          ["15 min", forest, intervals],
+          ["Cumulative", blue, cumulative],
+        ],
+        "steps",
+        6,
+        "stepIntervals",
+      );
+    }
     function render(o, d, r, acts, act) {
       const a = o.dailystats,
         z = o.sleepsummary,
         b = o.supplement,
-        hr = d.heartrateintraday || [],
+        hr = (d.heartrateintraday || []).filter((r) => r.heartrate > 0),
         bb = d.bodybatteryintraday || [],
         stress = (d.stressintraday || []).filter((x) => x.stresslevel >= 0),
         ss = d.sleepintraday || [],
@@ -5961,15 +8491,7 @@
           grid(
             heart,
             charge,
-            one(
-              "Steps per 15 minutes",
-              d.stepsintraday,
-              "stepscount",
-              forest,
-              "steps",
-              1,
-              "bars",
-            ),
+            stepIntervals(d.stepsintraday),
             one(
               "Breathing rate",
               d.breathingrateintraday.filter((x) => x.breathingrate > 0),
@@ -6236,10 +8758,8 @@
                   o.racepredictions,
                   k,
                   [blue, red, orange, forest][i],
-                  "min",
+                  "mm:ss",
                   1 / 60,
-                  "",
-                  1,
                 ),
             ),
           )
@@ -6484,7 +9004,7 @@
     new ResizeObserver(() =>
       document.documentElement.style.setProperty(
         "--headerH",
-        $("header").offsetHeight + "px",
+        $("header").getBoundingClientRect().height + "px",
       ),
     ).observe($("header"));
     function closePicker(focus = false) {
@@ -7250,6 +9770,11 @@
           from = midnightAt(sleepAnchor.last - size + 1);
           overviewEnd = midnightAt(sleepAnchor.last + 1);
         }
+        if (page === "Training") {
+          // Daily wellness rows are stamped at Amsterdam midnight, just before UTC.
+          from = Date.parse(day) - (days - 1) * D - D / 2;
+          overviewEnd = Date.parse(day) + D;
+        }
         if (days === 3650 && (isSleep || !isDay)) from = 0;
         let [o, d] = await Promise.all([
           request(
@@ -7313,6 +9838,60 @@
         charts = [];
         uid = 0;
         $("#view").innerHTML = selector + render(o, d, r, acts, act);
+        if (page === "Training") {
+          // Both training and race predictions are stored at UTC midnight.
+          const lastDay = Date.parse(day);
+          const firstDay =
+            days === 3650
+              ? Math.min(
+                  o.supplement[0]?.t ?? lastDay,
+                  o.racepredictions[0]?.t ?? lastDay,
+                )
+              : lastDay - (days - 1) * D;
+          if (firstDay < lastDay) {
+            for (const chart of charts)
+              chart.trainingRange = [firstDay, lastDay];
+          }
+          const stored = new Set(o.supplement.map((r) => r.t));
+          const recorded = new Set(
+            o.dailystats
+              .map((r) => Math.round(r.t / D) * D)
+              .filter((t) => t <= lastDay),
+          );
+          const count = [...recorded].filter((t) => stored.has(t)).length;
+          const missing = recorded.size - count;
+          if (missing > 0) {
+            const coverage = document.createElement("button");
+            coverage.className = "chip";
+            coverage.id = "trainingCoverage";
+            coverage.textContent =
+              "Training metrics · " +
+              fmt(count) +
+              " of " +
+              fmt(recorded.size) +
+              " recorded days · History ›";
+            coverage.onclick = () => openSettings(days === 3650 ? 0 : days);
+            $(".head h1").parentElement.append(coverage);
+          }
+        }
+        if (page === "Day" || page === "Overview") {
+          const wake = o.sleepsummary
+            .filter(
+              (n) =>
+                n.sleeptimeseconds > 0 &&
+                n.t <= now &&
+                (!isDay || iso(n.t) === day),
+            )
+            .at(-1)?.t;
+          for (const chart of charts) {
+            if (
+              page === "Day" ||
+              chart.series[0]?.[0] === "Heart rate" ||
+              chart.series[0]?.[0] === "Body Battery"
+            )
+              chart.wake = wake;
+          }
+        }
         if (isSleep) $("#nightRange").innerHTML = trendRange;
         distanceAxis = null;
         if (comparison) zoomRange = null;
@@ -7841,10 +10420,11 @@
       }
     };
     let timer;
-    window.onresize = () => {
+    function scheduleChartDraw() {
       clearTimeout(timer);
       timer = setTimeout(draw, 100);
-    };
+    }
+    window.addEventListener("resize", scheduleChartDraw);
     setInterval(() => {
       if (
         !document.hidden &&

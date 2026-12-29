@@ -12,6 +12,7 @@ COPY Cargo.toml Cargo.lock ./
 RUN mkdir -p src && echo 'fn main(){}' >src/main.rs && cargo build --locked --release
 
 FROM deps AS build
+COPY schema.json ./
 COPY src/ src/
 RUN touch src/main.rs && cargo test --release --locked && cargo build --release --locked
 RUN <<'RUNTIME'

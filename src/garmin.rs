@@ -162,17 +162,13 @@ impl Garmin<'_> {
         let breath = self
             .get(&format!("{wellness}/daily/respiration/{d}"))
             .await?;
+        battery_into(&stress, b);
         for (series, name, key) in [
             (&hr["heartRateValues"], "heartrateintraday", "heartrate"),
             (
                 &stress["stressValuesArray"],
                 "stressintraday",
                 "stresslevel",
-            ),
-            (
-                &stress["bodyBatteryValuesArray"],
-                "bodybatteryintraday",
-                "bodybatterylevel",
             ),
             (
                 &breath["respirationValuesArray"],
@@ -320,7 +316,7 @@ impl Garmin<'_> {
                 copy(&mut x, &v, "strengthScore enduranceScore")
             }
         }
-        if x["score"].is_number() || x["hillscore"].is_number() || x["endurancescore"].is_number() {
+        if x.as_object().is_some_and(|fields| !fields.is_empty()) {
             put(
                 b,
                 "supplement",
@@ -584,6 +580,62 @@ pub async fn restore_laps(app: &App, day: &str) -> Result<()> {
     }
     Ok(())
 }
+fn battery_into(stress: &V, batch: &mut Batch) {
+    for point in list(&stress["bodyBatteryValuesArray"]) {
+        // Connect includes a status before the level. Personal API uses [time, level].
+        let level = if list(point).len() >= 3 {
+            &point[2]
+        } else {
+            &point[1]
+        };
+        if level.as_f64().is_some_and(|v| (0.0..=100.0).contains(&v)) {
+            put(
+                batch,
+                "bodybatteryintraday",
+                ms(&point[0]),
+                json!({"bodybatterylevel":level}),
+            );
+        }
+    }
+}
+
+// Repair the last uploaded day on startup even when no new upload triggers a sync.
+async fn repair_battery(app: &App) -> Result<()> {
+    let last: i64 = fs::read_to_string("/data/session/checkpoint")?
+        .trim()
+        .parse()?;
+    let day = chrono::DateTime::from_timestamp_millis(last)
+        .context("invalid upload")?
+        .with_timezone(&Amsterdam)
+        .date_naive();
+    let start = day
+        .and_hms_opt(0, 0, 0)
+        .unwrap()
+        .and_local_timezone(Amsterdam)
+        .single()
+        .context("invalid day")?
+        .timestamp_nanos_opt()
+        .context("invalid date")?;
+    let end = last * 1_000_000 + 1;
+    let latest = |rows: Vec<Row>| rows.iter().filter_map(|r| r[0].as_i64()).max().unwrap_or(0);
+    let stress = latest(app.read("stressintraday", start, end).await?);
+    let battery = latest(app.read("bodybatteryintraday", start, end).await?);
+    if stress > battery + 900_000_000_000 {
+        let mut client = Garmin {
+            app,
+            auth: personal::active()?,
+        };
+        if !client.personal() {
+            let data = client
+                .get(&format!("wellness-service/wellness/dailyStress/{day}"))
+                .await?;
+            let mut batch = Batch::new();
+            battery_into(&data, &mut batch);
+            app.save(batch, "Garmin").await?;
+        }
+    }
+    Ok(())
+}
 async fn sync(app: &App) -> Result<i64> {
     let mut client = Garmin {
         app,
@@ -669,6 +721,7 @@ async fn sync(app: &App) -> Result<i64> {
 }
 pub async fn run(app: App) {
     let mut changes = app.settings.subscribe();
+    let mut check_battery = true;
     if let Ok(bytes) = fs::read(LAST)
         && let Ok(status) = serde_json::from_slice::<V>(&bytes)
         && status["checked"].is_i64()
@@ -685,6 +738,14 @@ pub async fn run(app: App) {
         if !config.polling {
             let _ = changes.changed().await;
             continue;
+        }
+        if check_battery && cooldown() <= Utc::now().timestamp() {
+            check_battery = false;
+            if std::path::Path::new("/data/session/checkpoint").exists()
+                && repair_battery(&app).await.is_err()
+            {
+                eprintln!("Body Battery repair unavailable, continuing normal sync");
+            }
         }
         let checked = app.status.read().await["checked"]
             .as_i64()
@@ -747,6 +808,18 @@ pub async fn run(app: App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn battery_reads_connect_and_personal_levels() {
+        let mut b = Batch::new();
+        battery_into(
+            &json!({"bodyBatteryValuesArray":[[1,"MEASURED",63,3.0],[2,100],[3,"OFF_WRIST",null],[4,-1],[5,101]]}),
+            &mut b,
+        );
+        let rows = &b["bodybatteryintraday"];
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[&(1_000_000, String::new())]["bodybatterylevel"], 63);
+        assert_eq!(rows[&(2_000_000, String::new())]["bodybatterylevel"], 100);
+    }
     #[test]
     fn track_preserves_float_milliseconds() {
         let d = json!({"metricDescriptors":[{"key":"directTimestamp","metricsIndex":0},{"key":"directGroundContactTime","metricsIndex":1},{"key":"directPower","metricsIndex":2}],"activityDetailMetrics":[{"metrics":[1700000000123.0,250,310]}]});

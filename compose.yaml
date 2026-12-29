@@ -2,6 +2,10 @@ services:
   garmin-dashboard:
     image: ${GARMIN_IMAGE:-ghcr.io/jgaalen/garmin-dashboard:latest}
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      AI_ALLOWED_BASE_URLS: ${AI_ALLOWED_BASE_URLS:-}
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

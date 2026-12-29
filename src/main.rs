@@ -11,12 +11,14 @@ use serde_json::{Value as V, json};
 use std::{collections::HashMap, fs, sync::Arc};
 use tokio::sync::RwLock;
 mod access;
+mod ai;
 mod db;
 mod garmin;
 mod login;
 mod setup;
 #[derive(Clone)]
 struct App {
+    ai: Arc<ai::Assistant>,
     history: Arc<tokio::sync::Mutex<Option<garmin::history::Job>>>,
     wake: Arc<tokio::sync::Notify>,
     access: Arc<tokio::sync::Mutex<access::Access>>,
@@ -203,6 +205,7 @@ async fn main() -> Result<()> {
     let db =
         breaktest_db::Database::open(root, String::new(), false).map_err(anyhow::Error::msg)?;
     let app = App {
+        ai: Arc::new(ai::Assistant::load()?),
         history: Arc::new(tokio::sync::Mutex::new(garmin::history::load()?)),
         wake: Default::default(),
         http: reqwest::Client::builder()
@@ -229,6 +232,30 @@ async fn main() -> Result<()> {
         .route(
             "/",
             get(|| async { Html(fs::read_to_string("index.html").unwrap_or_default()) }),
+        )
+        .route(
+            "/chat-markdown.js",
+            get(|| async {
+                (
+                    [("content-type", "text/javascript")],
+                    concat!(
+                        include_str!("ai/vendor/marked.min.js"),
+                        "\n;\n",
+                        include_str!("ai/vendor/purify.min.js"),
+                        "\n"
+                    ),
+                )
+            }),
+        )
+        .route(
+            "/chat-licenses",
+            get(|| async {
+                concat!(
+                    include_str!("ai/vendor/marked-LICENSE.md"),
+                    "\n",
+                    include_str!("ai/vendor/dompurify-LICENSE")
+                )
+            }),
         )
         .route(
             "/map.js",
@@ -262,6 +289,16 @@ async fn main() -> Result<()> {
             axum::routing::post(garmin::history::command)
                 .layer(axum::extract::DefaultBodyLimit::max(1024)),
         )
+        .route(
+            "/api/ai",
+            get(ai::status)
+                .post(ai::configure)
+                .layer(axum::extract::DefaultBodyLimit::max(8192)),
+        )
+        .route(
+            "/api/ai/chat",
+            axum::routing::post(ai::chat).layer(axum::extract::DefaultBodyLimit::max(65536)),
+        )
         .route("/api/{group}", get(api))
         .route_layer(axum::middleware::from_fn_with_state(
             app.clone(),
@@ -270,6 +307,10 @@ async fn main() -> Result<()> {
         .route(
             "/access",
             axum::routing::post(access::change).layer(axum::extract::DefaultBodyLimit::max(4096)),
+        )
+        .route(
+            "/api/mcp",
+            axum::routing::post(ai::mcp).layer(axum::extract::DefaultBodyLimit::max(32768)),
         )
         .route("/health", get(|| async { "ok" }))
         .with_state(app)
