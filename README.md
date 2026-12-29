@@ -33,7 +33,7 @@ Hover over a route for pace, distance and heart rate. The optional gradient show
 
 ![Activities with route and heart rate zones](docs/activities.png)
 
-On Sleep, choose the date the night ended or click a point in a sleep trend. On Trends, toggle individual lines in the chart header to isolate a measurement.
+Overnight heart rate and HRV cover the selected sleep session. Peak HRV is the highest five-minute reading during that night. On Sleep, choose the date the night ended or click a point in a sleep trend. On Trends, toggle individual lines in the chart header to isolate a measurement.
 
 ![Sleep stages and overnight measurements](docs/sleep.png)
 

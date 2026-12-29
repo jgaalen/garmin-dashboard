@@ -141,6 +141,27 @@ async fn api(
         }
         out[*name] = json!(list);
     }
+    if group == "overview" && q.get("sleep").is_some_and(|s| s == "1") {
+        // Fetch only the five-minute HRV series, in bounded batches even for All.
+        let nights = out["sleepsummary"].as_array_mut().unwrap();
+        let cols = a.cols("hrv_intraday");
+        let value = db::ix(cols, "hrvvalue").ok_or(StatusCode::INTERNAL_SERVER_ERROR)?;
+        for chunk in nights.chunks_mut(90) {
+            let from = chunk.iter().map(sleep_start).min().unwrap();
+            let until = chunk.last().unwrap()["t"].as_i64().unwrap() + 1;
+            let rows = a
+                .read("hrv_intraday", from * 1000000, until * 1000000)
+                .await
+                .map_err(|_| StatusCode::BAD_GATEWAY)?;
+            let samples: Vec<_> = db::latest(rows, cols)
+                .into_iter()
+                .filter_map(|((t, _), row)| Some((t / 1000000, row[value].as_f64()?)))
+                .collect();
+            for night in chunk {
+                add_peak(night, &samples);
+            }
+        }
+    }
     if group == "track"
         && out["activitygps"]
             .as_array()
@@ -234,4 +255,38 @@ async fn main() -> Result<()> {
         .await?;
     shutdown.post("flush", json!({})).await?;
     Ok(())
+}
+
+fn sleep_start(night: &V) -> i64 {
+    let seconds = |key: &str| night[key].as_f64().unwrap_or_default().max(0.);
+    night["t"].as_i64().unwrap()
+        - ((seconds("sleeptimeseconds") + seconds("awakesleepseconds")) * 1000.) as i64
+}
+
+fn add_peak(night: &mut V, samples: &[(i64, f64)]) {
+    let start = sleep_start(night);
+    let end = night["t"].as_i64().unwrap();
+    let first = samples.partition_point(|(t, _)| *t < start);
+    if let Some(peak) = samples[first..]
+        .iter()
+        .take_while(|(t, _)| *t <= end)
+        .map(|(_, v)| *v)
+        .filter(|v| *v > 0.)
+        .reduce(f64::max)
+    {
+        night["peakhrv"] = json!(peak);
+    }
+}
+
+#[test]
+fn peak_includes_awake_time_and_excludes_other_nights() {
+    let mut night = json!({"t":600000,"sleeptimeseconds":300,"awakesleepseconds":60});
+    add_peak(
+        &mut night,
+        &[(239999, 140.), (240000, 87.), (600000, 43.), (600001, 120.)],
+    );
+    assert_eq!(night["peakhrv"], 87.);
+    let mut missing = json!({"t":600000,"sleeptimeseconds":300});
+    add_peak(&mut missing, &[(400000, -1.), (600001, 120.)]);
+    assert!(missing.get("peakhrv").is_none());
 }

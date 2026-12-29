@@ -4799,7 +4799,17 @@
             ),
           )
         );
-      if (page == "Sleep")
+      if (page == "Sleep") {
+        const start =
+          night.t -
+          1000 *
+            ((night.sleeptimeseconds || 0) + (night.awakesleepseconds || 0));
+        const overnight = (rows, key) =>
+          (rows || []).filter(
+            (r) => r.t >= start && r.t <= night.t && r[key] > 0,
+          );
+        const nightHR = overnight(ss, "heartrate"),
+          nightHRV = overnight(d.hrv_intraday, "hrvvalue");
         return (
           grid(
             sleep,
@@ -4868,6 +4878,22 @@
               "stage",
             ),
             one(
+              "Overnight heart rate",
+              nightHR.length ? nightHR : overnight(hr, "heartrate"),
+              "heartrate",
+              red,
+              "bpm",
+            ),
+            nightHRV.length
+              ? one("Overnight HRV", nightHRV, "hrvvalue", teal, "ms")
+              : one(
+                  "Overnight HRV",
+                  overnight(ss, "hrvdata"),
+                  "hrvdata",
+                  teal,
+                  "ms",
+                ),
+            one(
               "Overnight oxygen saturation",
               ss,
               "spo2reading",
@@ -4894,6 +4920,14 @@
             sleeptrend,
             one("Sleep score", z, "sleepscore", indigo, "/ 100"),
             one(
+              "Resting heart rate",
+              z.filter((n) => n.restingheartrate > 0),
+              "restingheartrate",
+              red,
+              "bpm",
+            ),
+            one("Peak HRV · 5 min", z, "peakhrv", teal, "ms"),
+            one(
               "Overnight skin temperature change",
               z,
               "avgskintempdeviationc",
@@ -4916,6 +4950,7 @@
           ) +
           "</div>"
         );
+      }
       if (page == "Training")
         return (
           grid(
@@ -5818,7 +5853,13 @@
           overviewEnd = midnightAt(sleepAnchor.last + 1);
         }
         let [o, d] = await Promise.all([
-          request("overview?start=" + from + "&end=" + overviewEnd),
+          request(
+            "overview?start=" +
+              from +
+              "&end=" +
+              overviewEnd +
+              (isSleep ? "&sleep=1" : ""),
+          ),
           ["Overview", "Day"].includes(page)
             ? request(
                 "day?start=" +
