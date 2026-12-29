@@ -10,11 +10,10 @@ Download [compose.yaml](https://raw.githubusercontent.com/jgaalen/garmin-dashboa
 
 ```sh
 docker compose pull
-docker compose run --rm garmin-dashboard login
 docker compose up -d
 ```
 
-Open [the dashboard](http://127.0.0.1:8095/). Enter your email, password and any verification code only in the interactive login prompt. The login helper saves the Garmin session in the volume. It does not save the password. To sign in again, stop the container and repeat the login and start commands. Use a new volume for a different account.
+Open [the dashboard](http://127.0.0.1:8095/). Follow the first-run wizard to enter your Garmin email, password and any verification code. Click the watch status in the top right to check the connection. Only allow trusted users to access the initial setup. Use HTTPS if accessing the wizard remotely. The login helper saves the Garmin session in the volume. It does not save the password. Once connected, the browser cannot replace the account. To renew an expired session, run `docker compose stop`, `docker compose run --rm garmin-dashboard login` and `docker compose up -d`. Use a new volume for a different account.
 
 The first sync imports 14 days ending with the last device upload. Larger imports take longer and may encounter Garmin rate limits. Subsequent syncs check for a new upload before fetching changes. See progress with `docker compose logs -f`. A healthy container means HTTP is available. The watch indicator reports sync status separately.
 

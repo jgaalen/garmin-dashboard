@@ -12,11 +12,13 @@ use std::{collections::HashMap, fs, sync::Arc};
 use tokio::sync::RwLock;
 mod db;
 mod garmin;
+mod setup;
 #[derive(Clone)]
 struct App {
     http: reqwest::Client,
     db: Arc<breaktest_db::Database>,
     schema: Arc<V>,
+    setup: Arc<tokio::sync::Mutex<setup::Setup>>,
     status: Arc<RwLock<V>>,
 }
 async fn api(
@@ -152,6 +154,7 @@ async fn main() -> Result<()> {
             .build()?,
         schema: Arc::new(serde_json::from_slice(&fs::read("schema.json")?)?),
         db: Arc::new(db),
+        setup: Default::default(),
         status: Default::default(),
     };
     if !root.join(".datasets/dataset-garmin").try_exists()? {
@@ -190,12 +193,20 @@ async fn main() -> Result<()> {
             "/map-license",
             get(|| async { fs::read_to_string("assets/LICENSE.txt").unwrap_or_default() }),
         )
+        .route(
+            "/connection",
+            get(setup::connection)
+                .post(setup::connect)
+                .layer(axum::extract::DefaultBodyLimit::max(4096)),
+        )
         .route("/health", get(|| async { "ok" }))
         .route("/api/{group}", get(api))
         .with_state(app)
         .layer(tower_http::compression::CompressionLayer::new())
         .layer(axum::middleware::map_response(
             |mut r: axum::response::Response| async move {
+                r.headers_mut()
+                    .insert("x-frame-options", "DENY".parse().unwrap());
                 if !r.headers().contains_key("cache-control") {
                     r.headers_mut()
                         .insert("cache-control", "private, no-store".parse().unwrap());

@@ -1530,6 +1530,97 @@
       border-left: 1px solid var(--line);
       font-size: 11px;
     }
+
+    #connectBox {
+      width: min(430px, 94vw);
+      margin: auto;
+      padding: 26px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      box-shadow: 0 12px 48px #0005;
+    }
+    #connectBox::backdrop {
+      background: #08090bc9;
+      backdrop-filter: blur(5px);
+    }
+    #connectBox h2 {
+      margin: 18px 0 8px;
+      font-size: 23px;
+    }
+    #connectBox label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 16px;
+    }
+    #connectBox input {
+      width: 100%;
+      margin-top: 7px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      cursor: text;
+      font-size: 16px;
+      padding: 12px;
+    }
+    #connectBox button {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    #connectBox .primary {
+      display: block;
+      background: var(--accent);
+      color: var(--ink);
+      padding: 12px;
+      width: 100%;
+      border-radius: 8px;
+      margin-top: 18px;
+    }
+    #connectBox [hidden] {
+      display: none;
+    }
+    #connectBox button:disabled {
+      opacity: 0.55;
+    }
+    #connectBox p {
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    #connectBox .warning {
+      font-size: 12px;
+      margin: 12px 0;
+      color: var(--effort);
+    }
+    #connectBox .fact {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    #connectBox .fact b {
+      text-align: right;
+    }
+    #connectBox .caption {
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+    #connectBox #loginError {
+      color: var(--heart);
+      margin-top: 10px;
+    }
+    button.state:after {
+      content: "ⓘ";
+      font-size: 15px;
+    }
+    button.state {
+      gap: 6px;
+    }
   </style>
   <header>
     <div class="wrap">
@@ -1539,6 +1630,52 @@
       <div id="picker" hidden role="dialog" aria-label="Choose day"></div>
     </div>
   </header>
+  <dialog id="connectBox" aria-labelledby="connectTitle">
+    <div class="row">
+      <span class="caption">GARMIN CONNECT</span
+      ><button aria-label="Close connection" id="dismissConnect">✕</button>
+    </div>
+    <h2 id="connectTitle">Connect your watch</h2>
+    <p id="connectText"></p>
+    <div id="connectFacts"></div>
+    <form id="connectForm" method="dialog" hidden>
+      <div id="credentials">
+        <label
+          >Email<input
+            id="loginEmail"
+            type="email"
+            autocomplete="username"
+            required
+            maxlength="254"
+        /></label>
+        <label
+          >Password<input
+            id="loginPassword"
+            type="password"
+            autocomplete="current-password"
+            required
+            maxlength="512"
+        /></label>
+      </div>
+      <label id="verifyLabel" hidden
+        >Verification code<input
+          id="loginCode"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="12"
+          required
+          disabled
+      /></label>
+      <p class="warning" id="insecure" hidden>
+        This connection uses HTTP. Use HTTPS or localhost before entering your
+        Garmin credentials.
+      </p>
+      <p role="alert" id="loginError"></p>
+      <button type="submit" class="primary" id="loginNext">Continue</button>
+      <button type="button" id="restartLogin" hidden>Start over</button>
+    </form>
+  </dialog>
   <main>
     <div class="head"></div>
     <div id="view"></div>
@@ -4520,7 +4657,7 @@
             : date(start - (days - 1) * D) +
               " – " +
               date(now, { day: "numeric", month: "long", year: "numeric" })) +
-        '</p></div><div class="appearance"><div class="state"></div><div class="seg" role="group" aria-label="Appearance"><button aria-label="Light mode" title="Light mode" data-mode="light">' +
+        '</p></div><div class="appearance"><button class="state" title="Garmin connection" aria-label="Garmin connection"></button><div class="seg" role="group" aria-label="Appearance"><button aria-label="Light mode" title="Light mode" data-mode="light">' +
         icon("Day") +
         '</button><button aria-label="Dark mode" title="Dark mode" data-mode="dark">' +
         icon("Sleep") +
@@ -4584,10 +4721,12 @@
           (state?.watch
             ? "Watch · " + date(state.watch) + " " + clock(state.watch)
             : state?.login
-              ? "Login required · docker compose run --rm garmin-dashboard login"
+              ? "Connect Garmin"
               : state?.ok === false
                 ? "Sync delayed"
                 : "Checking sync");
+        $(".state").onclick = showConnection;
+        if (state?.login && !dismissed && !box.open) showConnection();
         charts = [];
         uid = 0;
         $("#view").innerHTML = selector + render(o, d, r, acts, act);
@@ -4616,6 +4755,170 @@
         console.error(e);
       }
     }
+
+    const box = $("#connectBox"),
+      form = $("#connectForm"),
+      loginError = $("#loginError"),
+      next = $("#loginNext");
+    let challenge = "",
+      dismissed = false;
+    function phase(key = "") {
+      challenge = key;
+      $("#credentials").hidden = !!key;
+      $("#loginEmail").disabled = $("#loginPassword").disabled = !!key;
+      $("#loginPassword").value = $("#loginCode").value = "";
+      $("#verifyLabel").hidden =
+        $("#loginCode").disabled =
+        $("#restartLogin").hidden =
+          !key;
+      $("#connectTitle").textContent = key
+        ? "Check your verification code"
+        : "Connect Garmin";
+      $("#connectText").textContent = key
+        ? "Enter the code Garmin sent by email or text. This step expires after five minutes."
+        : "No account is connected. Sign in to start importing watch data. Only your session is saved on this device.";
+      next.textContent = key ? "Verify and connect" : "Continue";
+      loginError.textContent = "";
+      form.hidden = false;
+      (key ? $("#loginCode") : $("#loginEmail")).focus();
+    }
+    async function showConnection() {
+      if (!box.open) box.showModal();
+      form.hidden = true;
+      $("#connectFacts").replaceChildren();
+      $("#connectTitle").textContent = "Garmin connection";
+      $("#connectText").textContent = "Checking connection…";
+      try {
+        const response = await fetch("/connection", { cache: "no-store" });
+        if (!response.ok) throw Error();
+        const info = await response.json(),
+          s = info.status;
+        if (!box.open) return;
+        if (!info.connected) {
+          $("#insecure").hidden = window.isSecureContext;
+          phase();
+          return;
+        }
+        $("#connectText").textContent =
+          "Your Garmin session is stored in this dashboard’s private volume.";
+        const stamp = (t) => (t ? date(t) + " · " + clock(t) : "—");
+        const rows = [
+          ["Session", "Saved"],
+          [
+            "Sync",
+            !info.polling
+              ? "Paused"
+              : s?.ok
+                ? "Connected"
+                : s?.ok === false && !s?.login
+                  ? "Delayed"
+                  : "Starting…",
+          ],
+          ["Last checked", stamp(s?.checked)],
+          ["Watch upload", stamp(s?.watch)],
+          ["Poll interval", "5 minutes"],
+          ["Storage", "Embedded BreakTest DB"],
+        ];
+        $("#connectFacts").innerHTML = rows
+          .map(
+            ([k, v]) =>
+              '<div class="fact">' + k + "<b>" + esc(v) + "</b></div>",
+          )
+          .join("");
+      } catch {
+        $("#connectText").textContent =
+          "Could not read the connection. Close and try again.";
+      }
+    }
+    $("#dismissConnect").onclick = () => box.close();
+    box.onclose = () => {
+      dismissed = true;
+      form.reset();
+      challenge = "";
+    };
+    box.oncancel = (e) => {
+      if (next.disabled) e.preventDefault();
+    };
+    $("#restartLogin").onclick = () => phase();
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (next.disabled) return;
+      const payload = challenge
+        ? { challenge, code: $("#loginCode").value.trim() }
+        : {
+            email: $("#loginEmail").value.trim(),
+            password: $("#loginPassword").value,
+          };
+      $("#loginPassword").value = $("#loginCode").value = "";
+      next.disabled =
+        $("#restartLogin").disabled =
+        $("#dismissConnect").disabled =
+          true;
+      const previous = next.textContent;
+      next.textContent = "Connecting…";
+      loginError.textContent = "";
+      try {
+        const response = await fetch("/connection", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Garmin-Setup": "1",
+          },
+          body: JSON.stringify(payload),
+        });
+        if (response.status === 409) {
+          await showConnection();
+          return;
+        }
+        if (response.status === 410) {
+          phase();
+          loginError.textContent = "Code expired. Sign in again.";
+          return;
+        }
+        if (!response.ok) {
+          loginError.textContent =
+            response.status === 429
+              ? "Too many attempts. Wait five minutes and try again."
+              : response.status === 401
+                ? challenge
+                  ? "Check the verification code or start over."
+                  : "Sign-in failed. Check your email and password."
+                : "Could not contact Garmin. Try again later.";
+          return;
+        }
+        const result = await response.json();
+        if (result.challenge) {
+          phase(result.challenge);
+          return;
+        }
+        if (!result.connected) throw Error();
+        form.hidden = true;
+        $("#connectTitle").textContent = "Garmin connected";
+        $("#connectText").textContent =
+          "Your session was saved. The first sync can take several minutes. Close this window to view your dashboard.";
+        $(".state").textContent = "Starting sync";
+        let checks = 0;
+        const watch = setInterval(async () => {
+          try {
+            const data = await (await fetch("/connection")).json();
+            if (data.status?.checked || ++checks >= 60) {
+              clearInterval(watch);
+              load(true);
+            }
+          } catch {
+            clearInterval(watch);
+          }
+        }, 5000);
+      } catch {
+        loginError.textContent = "Connection interrupted. Please try again.";
+      } finally {
+        next.disabled =
+          $("#restartLogin").disabled =
+          $("#dismissConnect").disabled =
+            false;
+        if (next.textContent === "Connecting…") next.textContent = previous;
+      }
+    };
     function syncAppearance() {
       document
         .querySelectorAll("button[data-mode]")
