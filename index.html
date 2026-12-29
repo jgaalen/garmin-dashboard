@@ -1621,6 +1621,200 @@
     button.state {
       gap: 6px;
     }
+
+    .appearance button.state,
+    .appearance #config {
+      width: auto;
+      height: auto;
+      margin: 0;
+    }
+    .appearance #config {
+      padding: 9px 11px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .appearance {
+      gap: 10px;
+    }
+    button.state:after {
+      display: none;
+    }
+    @media (min-width: 1000px) {
+      .head:has(.trainingBar) {
+        grid-template-columns: 1fr minmax(390px, 46%) 1fr;
+      }
+    }
+    @media (min-width: 1000px) and (max-width: 1280px) {
+      .head:has(.trainingBar) .appearance {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 4px 10px;
+      }
+      .head:has(.trainingBar) .state {
+        grid-column: span 2;
+      }
+    }
+    @media (max-width: 750px) {
+      .appearance {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 5px;
+      }
+      .appearance .state {
+        grid-column: span 2;
+        justify-self: end;
+      }
+    }
+    @media (max-width: 540px) {
+      .appearance {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .appearance #config {
+        padding: 8px;
+        font-size: 12px;
+      }
+      .appearance .state {
+        font-size: 10px;
+      }
+    }
+    #preferences {
+      margin: auto;
+      padding: 0;
+      width: min(510px, 96vw);
+      max-height: 92dvh;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 12px 48px #0005;
+    }
+    #preferences::backdrop {
+      background: #08090bc4;
+      backdrop-filter: blur(4px);
+    }
+    #preferences form {
+      padding: 20px;
+    }
+    #preferences h2 {
+      margin: 0;
+      font-size: 23px;
+    }
+    #preferences .row button {
+      padding: 8px 12px;
+      font-weight: 600;
+    }
+    #preferences #manage {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 0;
+      padding: 14px;
+      background: var(--subtle);
+      color: var(--accent);
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    #preferences h3 {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 16px 0 6px;
+    }
+    #preferences label {
+      font-size: 14px;
+      display: grid;
+      grid-template-columns: 1fr minmax(140px, 51%);
+      align-items: center;
+      gap: 6px;
+      padding: 5px 0;
+    }
+    #preferences select {
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 6px;
+      font-size: 13px;
+      min-width: 0;
+      width: 100%;
+      padding: 8px;
+    }
+    #preferences input {
+      justify-self: end;
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+    }
+    #preferences p {
+      font-size: 12px;
+      margin: 6px 0;
+      line-height: 1.5;
+    }
+    #preferences .actions {
+      position: sticky;
+      bottom: 0;
+      background: var(--card);
+      padding: 12px 0 4px;
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    #preferences .save {
+      background: var(--accent);
+      color: var(--ink);
+      border-radius: 7px;
+    }
+    .scaleToggle {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--subtle);
+      padding: 4px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+    .row:has(.scaleToggle) {
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    #hrCard .row:has(.scaleToggle) small {
+      margin-left: 0;
+    }
+
+    #routeCard > .row {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mapSwitch {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 7px;
+      gap: 2px;
+    }
+    .mapSwitch button {
+      font-size: 12px;
+      padding: 5px 8px;
+      color: var(--muted);
+      border-radius: 5px;
+    }
+    .mapSwitch [aria-pressed="true"] {
+      color: var(--accent);
+      background: var(--card);
+    }
+    #routeCard .credit {
+      max-width: 100%;
+      line-height: 1.35;
+    }
+    #routeCard .maperror {
+      bottom: 42px;
+    }
   </style>
   <header>
     <div class="wrap">
@@ -1674,6 +1868,88 @@
       <p role="alert" id="loginError"></p>
       <button type="submit" class="primary" id="loginNext">Continue</button>
       <button type="button" id="restartLogin" hidden>Start over</button>
+    </form>
+  </dialog>
+  <dialog id="preferences" aria-labelledby="prefsTitle">
+    <form>
+      <div class="row">
+        <h2 id="prefsTitle">Config</h2>
+        <button type="button" aria-label="Close settings" id="closePrefs">
+          ✕
+        </button>
+      </div>
+      <button type="button" id="manage">Garmin Connect <span></span></button>
+      <h3>Display</h3>
+      <label>Time zone<select name="zone"></select></label>
+      <label
+        >Date format<select name="dates">
+          <option value="en-GB">29 Dec 2026</option>
+          <option value="en-US">Dec 29, 2026</option>
+          <option value="numeric">29/12/2026</option>
+          <option value="iso">2026-12-29</option>
+        </select></label
+      >
+      <label
+        >Clock<select name="clock">
+          <option value="24">24 hours</option>
+          <option value="12">12 hours</option>
+        </select></label
+      >
+      <label
+        >Number format<select name="numbers">
+          <option value="en-GB">1,234.5</option>
+          <option value="nl-NL">1.234,5</option>
+          <option value="fr-FR">1 234,5</option>
+        </select></label
+      >
+      <label
+        >Default range<select name="range">
+          <option value="7">7 days</option>
+          <option value="30">30 days</option>
+          <option value="90">90 days</option>
+          <option value="365">1 year</option>
+          <option value="730">2 years</option>
+          <option value="3650">All</option>
+        </select></label
+      >
+      <h3>Charts</h3>
+      <label
+        >Vertical scale<select name="scale">
+          <option value="100">Full range</option>
+          <option value="99">Middle 99%</option>
+          <option value="95">Middle 95%</option>
+          <option value="90">Middle 90%</option>
+        </select></label
+      >
+      <label
+        >Apply to<select name="scope">
+          <option value="activity">Activity lines</option>
+          <option value="all">All line charts</option>
+        </select></label
+      >
+      <p>
+        Middle 95% uses the 2.5th and 97.5th percentiles. The chart badge
+        restores the full scale. Tooltips and statistics keep every sample.
+      </p>
+      <label
+        >Default speed unit<select name="speed">
+          <option value="pace">min/km</option>
+          <option value="speed">km/h</option>
+        </select></label
+      >
+      <label>Average lines<input type="checkbox" name="means" /></label>
+      <label>Heart rate bands<input type="checkbox" name="zones" /></label>
+      <label
+        >Default map<select name="mapStyle">
+          <option value="street">Street</option>
+          <option value="satellite">Satellite</option>
+        </select></label
+      ><label>Show maps<input type="checkbox" name="maps" /></label>
+      <p>Preferences are saved in this browser.</p>
+      <div class="row actions">
+        <button type="button" id="defaults">Restore defaults</button
+        ><button class="save">Save settings</button>
+      </div>
     </form>
   </dialog>
   <main>
@@ -1737,8 +2013,92 @@
     try {
       localStorage.removeItem("pulse-key");
     } catch {}
+
+    const defaults = {
+      zone: "Europe/Amsterdam",
+      dates: "en-GB",
+      clock: "24",
+      numbers: "en-GB",
+      range: "30",
+      scale: "95",
+      scope: "activity",
+      speed: "pace",
+      means: true,
+      maps: true,
+      mapStyle: "street",
+      zones: true,
+    };
+    let prefs = { ...defaults };
+    try {
+      Object.assign(prefs, JSON.parse(localStorage.getItem("garmin-prefs")));
+      new Intl.DateTimeFormat("en", { timeZone: prefs.zone });
+    } catch {
+      prefs = { ...defaults };
+    }
+    const settings = $("#preferences"),
+      settingsForm = settings.querySelector("form");
+    const timezones = new Set([
+      "UTC",
+      "Europe/Amsterdam",
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ...(Intl.supportedValuesOf?.("timeZone") || []),
+    ]);
+    for (const z of timezones)
+      settingsForm.elements.zone.add(new Option(z.replaceAll("_", " "), z));
+    function fillSettings(values) {
+      for (const [key, value] of Object.entries(values)) {
+        const field = settingsForm.elements[key];
+        if (!field) continue;
+        if (field.type === "checkbox") field.checked = value;
+        else field.value = value;
+      }
+    }
+    function openSettings() {
+      let maps = true;
+      try {
+        maps = localStorage.getItem("pulse-map") !== "off";
+      } catch {}
+      fillSettings({ ...prefs, zones: showZones, maps });
+      $("#manage span").textContent = "Details ›";
+      settings.showModal();
+      fetch("/connection")
+        .then((r) => r.json())
+        .then(
+          (i) =>
+            ($("#manage span").textContent = !i.connected
+              ? "Connect ›"
+              : i.status?.ok
+                ? "Connected ›"
+                : "Status ›"),
+        )
+        .catch(() => {});
+    }
+    $("#closePrefs").onclick = () => settings.close();
+    $("#manage").onclick = () => {
+      settings.close();
+      showConnection();
+    };
+    $("#defaults").onclick = () => fillSettings(defaults);
+    settingsForm.onsubmit = (e) => {
+      e.preventDefault();
+      const previous = prefs.range;
+      for (const key of Object.keys(defaults)) {
+        const f = settingsForm.elements[key];
+        prefs[key] = f.type === "checkbox" ? f.checked : f.value;
+      }
+      try {
+        localStorage.setItem("garmin-prefs", JSON.stringify(prefs));
+        localStorage.setItem("garmin-zones", prefs.zones ? "on" : "off");
+        localStorage.setItem("pulse-map", prefs.maps ? "on" : "off");
+      } catch {}
+      showSpeed = prefs.speed === "speed";
+      showZones = prefs.zones;
+      if (previous !== prefs.range) days = Number(prefs.range);
+      settings.close();
+      load(true);
+    };
     let page = "Overview",
-      days = 30,
+      days = Number(prefs.range),
       offset = 0,
       selected = "",
       seq = 0,
@@ -1757,30 +2117,51 @@
       page = location.hash.slice(1);
     const fmt = (n, d = 0) =>
         Number.isFinite(n)
-          ? n.toLocaleString("en-GB", {
+          ? n.toLocaleString(prefs.numbers, {
               maximumFractionDigits: d,
               minimumFractionDigits: d,
             })
           : "—",
-      date = (t, o = { day: "numeric", month: "short" }) =>
-        new Date(t).toLocaleDateString("en-GB", {
-          ...o,
-          timeZone: "Europe/Amsterdam",
-        }),
+      date = (t, o = { day: "numeric", month: "short" }, zone = prefs.zone) => {
+        const numeric = ["iso", "numeric"].includes(prefs.dates);
+        return new Date(t).toLocaleDateString(
+          prefs.dates === "iso"
+            ? "sv-SE"
+            : prefs.dates === "en-US"
+              ? "en-US"
+              : "en-GB",
+          {
+            ...o,
+            ...(numeric && o.day ? { day: "2-digit", month: "2-digit" } : {}),
+            timeZone: zone,
+          },
+        );
+      },
       clock = (t) =>
         new Date(t).toLocaleTimeString("en-GB", {
           hour: "2-digit",
           minute: "2-digit",
-          timeZone: "Europe/Amsterdam",
+          hour12: prefs.clock === "12",
+          timeZone: prefs.zone,
         }),
       iso = (t) =>
-        new Date(t).toLocaleDateString("sv-SE", {
-          timeZone: "Europe/Amsterdam",
-        });
+        new Date(t).toLocaleDateString("sv-SE", { timeZone: prefs.zone });
     function midnight(s) {
-      let t = Date.parse(s + "T00:00Z");
-      let [h, m] = clock(t).split(":").map(Number);
-      return t - (h * 60 + m) * 60000;
+      const utc = Date.parse(s + "T00:00Z");
+      let t = utc;
+      const f = new Intl.DateTimeFormat("en-GB", {
+        timeZone: prefs.zone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      for (let i = 0; i < 3; i++) {
+        const [h, m] = f.format(t).split(":").map(Number);
+        const offset = Date.parse(iso(t)) + (h * 60 + m) * 60000 - utc;
+        if (!offset) break;
+        t -= offset;
+      }
+      return t;
     }
     const duration = (s) =>
         s > 0
@@ -1952,7 +2333,7 @@
     let fullRange,
       zoomRange,
       plotGroup = [],
-      showSpeed = false,
+      showSpeed = prefs.speed === "speed",
       activeTrack,
       movePin = () => {},
       disposeMap = () => {};
@@ -2332,16 +2713,21 @@
       for (const row of rows)
         if (Number.isFinite(row[key]))
           data.set(calendarDay(row.t), row[key] * scale);
+      const counts = key === "activitycount";
+      if (counts) for (const row of rows) data.set(calendarDay(row.t), 0);
       const sports = [];
       if (workouts) {
         const byType = new Map();
         for (const x of workouts) {
-          if (!(x.distance > 0)) continue;
+          if (!counts && !(x.distance > 0)) continue;
           const type = String(x.activitytype || "other").toLowerCase();
           const day = calendarDay(x.t);
           if (!byType.has(type)) byType.set(type, new Map());
           const values = byType.get(type);
-          values.set(day, (values.get(day) || 0) + x.distance / 1000);
+          values.set(
+            day,
+            (values.get(day) || 0) + (counts ? 1 : x.distance / 1000),
+          );
         }
         const palette = [
           "var(--recovery)",
@@ -2358,13 +2744,22 @@
               ? forest
               : type === "cycling"
                 ? blue
-                : palette[sports.length % palette.length];
+                : palette[
+                    [...type].reduce(
+                      (n, c) => ((n * 31) % 65536) + c.charCodeAt(0),
+                      0,
+                    ) % palette.length
+                  ];
           sports.push({
             type,
             values,
             color,
             label: esc(
-              type.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase()),
+              type === "hiit"
+                ? "HIIT"
+                : type
+                    .replaceAll("_", " ")
+                    .replace(/^./, (c) => c.toUpperCase()),
             ),
           });
         }
@@ -2401,6 +2796,7 @@
           precision,
           pref,
           sports,
+          counts,
           kind: "trend",
         }) - 1;
       return `<article class="trend" data-metric="${key}">
@@ -2409,7 +2805,7 @@
  ${groups.length > 1 ? `<div class="seg" role="group" aria-label="Sum ${name} by">${groups.map((g) => `<button data-group="${g}">${g}</button>`).join("")}</div>` : "<small>Daily totals</small>"}
  <select aria-label="Sort ${name}"><option value="date">Date</option><option value="asc">Low to high</option><option value="desc">High to low</option></select>
  </div>
- ${sports.length ? '<div class="sportFilters" role="group" aria-label="Distance source and training types"></div>' : ""}
+ ${sports.length ? '<div class="sportFilters" role="group" aria-label="Training types"></div>' : ""}
  <div class="plot" data-i="${id}" tabindex="0" aria-label="${name} totals. Use arrow keys to inspect bars."></div>
  <div class="barStats"></div>
  <div class="row barNote"><small class="coverage"></small><small>Toggle lines with Avg or Median</small></div>
@@ -2447,7 +2843,10 @@
           pref.only ? pref.only === s.type : !pref.hidden?.has(s.type);
         const all = !pref.only && !pref.hidden?.size;
         filters.innerHTML =
-          `<button data-mode-choice="daily" title="Garmin total distance including everyday movement" aria-pressed="${!!pref.daily}">Daily total</button><button data-mode-choice="all" aria-pressed="${!pref.daily && all}">All sports</button>` +
+          (spec.counts
+            ? ""
+            : `<button data-mode-choice="daily" title="Garmin total distance including everyday movement" aria-pressed="${!!pref.daily}">Daily total</button>`) +
+          `<button data-mode-choice="all" aria-pressed="${!pref.daily && all}">All sports</button>` +
           sports
             .map(
               (s, i) =>
@@ -2528,7 +2927,7 @@
         median: "Median",
       })
         .map(([k, label]) => {
-          const text = `<span>${label}</span><strong>${show(values[k])}</strong>`;
+          const text = `<span>${label}</span><strong>${spec.counts && !Number.isInteger(values[k]) ? fmt(values[k], 1) : show(values[k])}</strong>`;
           return refs[k]
             ? `<button data-ref="${k}" aria-pressed="${pref[k]}" aria-label="Toggle ${k === "avg" ? "average" : "median"} line for ${name}" style="--reference:${refs[k].color}">${text}</button>`
             : `<div>${text}</div>`;
@@ -2564,7 +2963,9 @@
         mag = 10 ** Math.floor(Math.log10(rough));
       const step = Math.max(
         10 ** -precision,
-        (Math.ceil((rough / mag) * 2) / 2) * mag,
+        spec.counts
+          ? Math.ceil(rough)
+          : (Math.ceil((rough / mag) * 2) / 2) * mag,
       );
       const ceiling = 4 * step;
       const tick = (v) =>
@@ -2589,6 +2990,7 @@
                 month: "short",
                 ...(full ? { year: "numeric" } : {}),
               },
+          "UTC",
         );
       let svg = `<svg role="img" aria-label="${name} by ${pref.group.toLowerCase()}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">`;
       for (let i = 0; i <= 4; i++) {
@@ -2657,7 +3059,7 @@
           bar.partial && bar.count
             ? `<small>Partial · ${bar.count} of ${bar.end - bar.first} days recorded</small>`
             : "";
-        tip.innerHTML = `<small>${title}</small><b style="color:${color}">${bar.count ? show(bar.value) + " " + unit : "No data"}</b>${bar.parts?.map((s) => `<div style="color:${s.color}">${s.label} · ${show(s.value)} km</div>`).join("") || ""}${info}`;
+        tip.innerHTML = `<small>${title}</small><b style="color:${color}">${bar.count ? show(bar.value) + " " + unit : "No data"}</b>${bar.parts?.map((s) => `<div style="color:${s.color}">${s.label} · ${show(s.value)}${spec.counts ? "" : " km"}</div>`).join("") || ""}${info}`;
         tip.hidden = false;
         tip.style.left =
           Math.max(
@@ -2719,6 +3121,7 @@
       }
 
       for (const el of document.querySelectorAll(".plot")) {
+        el.parentElement.querySelector(".scaleToggle")?.remove();
         let { series, unit, kind, precision } = charts[el.dataset.i];
         if (kind === "trend") {
           drawTrend(el, charts[el.dataset.i]);
@@ -2790,23 +3193,70 @@
           a = Math.min(a, t);
           b = Math.max(b, t);
         }
+        const spec = charts[el.dataset.i];
+        const scale = +prefs.scale;
+        let clipped = false;
+        if (
+          scale < 100 &&
+          (shared || prefs.scope === "all") &&
+          !bars &&
+          !lap &&
+          !clipped &&
+          !stage &&
+          unit !== "/ 100" &&
+          all.length >= 40
+        ) {
+          const limits = series
+            .filter((s) => s[2].length)
+            .map(([, c, points]) => {
+              const sorted = points.map((p) => p[1]).sort((a, b) => a - b);
+              const trim = Math.floor((sorted.length * (100 - scale)) / 200);
+              return [sorted[trim], sorted[sorted.length - trim - 1]];
+            });
+          const lo = Math.min(...limits.map((x) => x[0])),
+            hi = Math.max(...limits.map((x) => x[1]));
+          if (lo > min || hi < max) {
+            const head = el.parentElement.querySelector(".row");
+            const toggle = document.createElement("button");
+            toggle.className = "scaleToggle";
+            toggle.textContent = spec.full ? "Full" : scale + "%";
+            toggle.title = spec.full
+              ? "Use configured scale"
+              : "Show full range including outliers";
+            toggle.onclick = () => {
+              spec.full = !spec.full;
+              draw();
+            };
+            head.insertBefore(toggle, head.querySelector("small"));
+            if (!spec.full) {
+              min = lo;
+              max = hi;
+              clipped = true;
+            }
+          }
+        }
         if (stage) b = Math.max(b, ...all.map((p) => p[2]));
         if (shared) [a, b] = zoomRange || fullRange;
         else if (a == b) {
           a -= 3600000;
           b += 3600000;
         }
-        let pad = (max - min) * 0.1 || 1;
+        let pad = clipped
+          ? max === min
+            ? Math.max(0.1, Math.abs(min) * 0.01)
+            : 0
+          : (max - min) * 0.1 || 1;
         min = bars || lap ? 0 : Math.max(min < 0 ? -Infinity : 0, min - pad);
         max += pad;
         if (unit == "/ 100") {
           min = 0;
           max = 100;
         }
-        if (limits) {
+        if (!clipped && limits) {
           min = Math.floor(min / 5) * 5;
           max = min + Math.ceil((max - min) / 4) * 4;
         } else if (
+          !clipped &&
           !stage &&
           unit !== "/ 100" &&
           unit !== "min/km" &&
@@ -2878,6 +3328,19 @@
             '">' +
             axis(a + (span * i) / (n - 1)) +
             "</text>";
+        if (clipped)
+          html +=
+            '<defs><clipPath id="bounds' +
+            el.dataset.i +
+            '"><rect x="' +
+            left +
+            '" y="5" width="' +
+            W +
+            '" height="' +
+            H +
+            '"/></clipPath></defs><g clip-path="url(#bounds' +
+            el.dataset.i +
+            ')">';
         for (let [label, c, points] of series) {
           if (!points.length) continue;
           if (stage) {
@@ -2994,6 +3457,7 @@
             (bars ? bw : stage ? 3 : 1.75) +
             '" fill="none" stroke-linejoin="round"/></g>';
         }
+        if (clipped) html += "</g>";
         if (shared && charts[el.dataset.i].metric !== "altitude") {
           const velocity = charts[el.dataset.i].velocity;
           const averages = [];
@@ -3022,7 +3486,7 @@
                   ? paceText(mean)
                   : fmt(mean, precision || (max - min < 15 ? 1 : 0));
               averages.push(label);
-              if (mean >= min && mean <= max) {
+              if (prefs.means && mean >= min && mean <= max) {
                 const y = 5 + (H * (max - mean)) / (max - min);
                 html +=
                   '<path class="activityMean" stroke="' +
@@ -3258,7 +3722,7 @@
       const n = a.filter(validPosition).length;
       if (!n)
         return '<article><h3>Route</h3><div class="empty">No location samples</div></article>';
-      return `<article id="routeCard"><div class="row"><h3>Route</h3><small>${fmt(n)} GPS points</small><button class="chip" id="tiles" title="Show or hide OpenFreeMap">Street map</button></div>
+      return `<article id="routeCard"><div class="row"><h3>Route</h3><small>${fmt(n)} GPS points</small><div class="mapSwitch" role="group" aria-label="Map style"><button id="street">Street</button><button id="satellite">Satellite</button></div><button class="chip" id="tiles" title="Show or hide map">Hide map</button></div>
  <div class="track" role="region" aria-label="Activity route" tabindex="0">
  <div class="tiles"></div>
  <svg aria-label="GPS route with start and finish" role="img"><path id="trace" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -3308,6 +3772,34 @@
         bottom = -Infinity,
         previous;
       const gps = rows.filter(validPosition);
+      const credit = el.querySelector(".credit"),
+        streetCredit = credit.innerHTML;
+      let satellite = prefs.mapStyle === "satellite";
+      // Prefer detailed Dutch orthophotos when the entire track is in coverage.
+      const dutch = gps.every(
+        (p) =>
+          p.latitude >= 50.75 &&
+          p.latitude <= 53.56 &&
+          p.longitude >= 3.35 &&
+          p.longitude <= 7.22,
+      );
+      let aerial = dutch;
+      const globalCredit =
+        '<a href="https://cloudless.eox.at/" target="_blank" rel="noopener noreferrer">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
+      const dutchCredit =
+        '<a href="https://www.pdok.nl/" target="_blank" rel="noopener noreferrer">PDOK · Samenwerkingsverband Beeldmateriaal</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
+      function updateLayer() {
+        $("#street").setAttribute("aria-pressed", on && !satellite);
+        $("#satellite").setAttribute("aria-pressed", on && satellite);
+        $("#satellite").title = aerial
+          ? "High-resolution aerial imagery · PDOK"
+          : "Sentinel-2 satellite imagery · EOX";
+        credit.innerHTML = satellite
+          ? aerial
+            ? dutchCredit
+            : globalCredit
+          : streetCredit;
+      }
       const pts = gps.map(({ latitude, longitude }) => {
         let x = (longitude + 180) / 360,
           y =
@@ -3358,7 +3850,7 @@
         loading = true;
         try {
           const lib = await loadVector();
-          if (!on || disposed) return;
+          if (!on || disposed || satellite) return;
           vector = new lib.Map({
             container: layer,
             style: "https://tiles.openfreemap.org/styles/liberty",
@@ -3415,7 +3907,7 @@
       function drawMap() {
         const w = el.clientWidth,
           h = el.clientHeight,
-          zoom = Math.min(19, Math.ceil(z) + 1),
+          zoom = Math.min(satellite && !aerial ? 14 : 19, Math.ceil(z) + 1),
           n = 2 ** zoom,
           size = 256 * 2 ** (z - zoom),
           world = size * n,
@@ -3461,12 +3953,12 @@
         el.querySelector(".maperror").hidden = !on || !failed;
         controls[0].disabled = z >= 19;
         controls[1].disabled = z <= 1;
-        layer.classList.toggle("raster", fallback);
+        layer.classList.toggle("raster", fallback || satellite);
         if (!on) {
           cleanup();
           return;
         }
-        if (!fallback) {
+        if (!fallback && !satellite) {
           if (vector) {
             vector.resize();
             vector.jumpTo(vectorCamera());
@@ -3497,19 +3989,30 @@
                 img.referrerPolicy = "origin";
                 img.onerror = () => {
                   if (img.isConnected) {
+                    if (satellite && aerial) {
+                      aerial = false;
+                      cleanup();
+                      updateLayer();
+                      drawMap();
+                      return;
+                    }
                     failed = true;
                     img.hidden = true;
                     el.querySelector(".maperror").hidden = false;
                   }
                 };
-                img.src =
-                  "https://tile.openstreetmap.org/" +
-                  zoom +
-                  "/" +
-                  (((x % n) + n) % n) +
-                  "/" +
-                  y +
-                  ".png";
+                const col = ((x % n) + n) % n;
+                img.src = satellite
+                  ? aerial
+                    ? `https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/${zoom}/${col}/${y}.jpeg`
+                    : `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2017_3857/default/g/${zoom}/${y}/${col}.jpg`
+                  : "https://tile.openstreetmap.org/" +
+                    zoom +
+                    "/" +
+                    (((x % n) + n) % n) +
+                    "/" +
+                    y +
+                    ".png";
                 layer.append(img);
               }
               old.delete(id);
@@ -3523,8 +4026,25 @@
           }
         for (const node of old.values()) node.remove();
       }
+      updateLayer();
+      for (const b of [$("#street"), $("#satellite")])
+        b.onclick = () => {
+          const next = b.id === "satellite";
+          if (on && satellite === next) return;
+          satellite = next;
+          on = true;
+          failed = false;
+          aerial = dutch;
+          cleanup();
+          updateLayer();
+          drawMap();
+          try {
+            localStorage.setItem("pulse-map", "on");
+          } catch {}
+        };
       toggle.onclick = () => {
         on = !on;
+        updateLayer();
         failed = false;
         try {
           localStorage.setItem("pulse-map", on ? "on" : "off");
@@ -3965,7 +4485,16 @@
             ),
           ) +
           grid(
-            trendBar("Steps", a, "totalsteps", forest, "steps"),
+            trendBar(
+              "Activity count",
+              a,
+              "activitycount",
+              forest,
+              "workouts",
+              1,
+              0,
+              acts,
+            ),
             trendBar(
               "Distance",
               a,
@@ -4005,6 +4534,7 @@
               ["High", forest, L(a, "bodybatteryhighestvalue")],
               ["Low", orange, L(a, "bodybatterylowestvalue")],
             ]),
+            trendBar("Steps", a, "totalsteps", forest, "steps"),
             trendBar("Floors climbed", a, "floorsascended", indigo, "floors"),
             one("Blood oxygen", a, "averagespo2", blue, "%", 1, "", 1),
             one(
@@ -4523,15 +5053,51 @@
         }
       };
     }
-    function bindTraining() {
+    function bindTraining(acts, act) {
       const menu = $("#activity"),
         search = menu.querySelector("input"),
         list = menu.querySelector(".choices"),
         summary = menu.querySelector("summary");
+      const pageSize = 30;
+      let matches = acts,
+        rendered = 0;
+      const index = acts.map((x) => [
+        x,
+        [
+          x.activitytype,
+          x.activityname,
+          date(x.t, { day: "numeric", month: "short", year: "numeric" }),
+          iso(x.t),
+          clock(x.t),
+        ]
+          .join(" ")
+          .toLowerCase(),
+      ]);
+      function more() {
+        const chunk = matches.slice(rendered, rendered + pageSize);
+        for (const x of chunk) {
+          const b = document.createElement("button");
+          b.className = "workout";
+          b.dataset.sport = x.activitytype || "";
+          b.value = x.activityid;
+          b.setAttribute("aria-current", x === act);
+          b.innerHTML = workoutRow(x);
+          list.append(b);
+        }
+        rendered += chunk.length;
+      }
+      list.onscroll = () => {
+        if (
+          list.scrollTop + list.clientHeight >= list.scrollHeight - 100 &&
+          rendered < matches.length
+        )
+          more();
+      };
       menu.ontoggle = () => {
         if (!menu.open) return;
         search.value = "";
         search.oninput();
+        while (rendered <= acts.indexOf(act)) more();
         const current = list.querySelector("[aria-current=true]");
         list.scrollTop = current.offsetTop - list.offsetTop;
         if (matchMedia("(pointer:fine)").matches)
@@ -4539,15 +5105,14 @@
       };
       search.oninput = () => {
         const q = search.value.trim().toLowerCase();
-        let count = 0;
-        for (const b of list.children) {
-          b.hidden = !(b.textContent + " " + b.dataset.sport)
-            .toLowerCase()
-            .includes(q);
-          if (!b.hidden) count++;
-        }
-        menu.querySelector("p").hidden = !!count;
+        matches = q
+          ? index.filter(([, text]) => text.includes(q)).map(([x]) => x)
+          : acts;
+        rendered = 0;
+        list.replaceChildren();
+        more();
         list.scrollTop = 0;
+        menu.querySelector("p").hidden = !!matches.length;
       };
       menu.onkeydown = (e) => {
         if (!menu.open) return;
@@ -4560,6 +5125,7 @@
           list.querySelector("button:not([hidden])")?.click();
         if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
         e.preventDefault();
+        if (e.key === "ArrowDown" && e.target === list.lastElementChild) more();
         const options = [
           search,
           ...list.querySelectorAll("button:not([hidden])"),
@@ -4650,18 +5216,21 @@
           Trends: "Long-term trends",
         }[page] +
         "</h1><p>" +
-        (isDay
-          ? date(start, { weekday: "long", day: "numeric", month: "long" })
-          : days == 3650
-            ? "All recorded history"
-            : date(start - (days - 1) * D) +
-              " – " +
-              date(now, { day: "numeric", month: "long", year: "numeric" })) +
-        '</p></div><div class="appearance"><button class="state" title="Garmin connection" aria-label="Garmin connection"></button><div class="seg" role="group" aria-label="Appearance"><button aria-label="Light mode" title="Light mode" data-mode="light">' +
+        (page === "Activities"
+          ? "All recorded activities"
+          : isDay
+            ? date(start, { weekday: "long", day: "numeric", month: "long" })
+            : days == 3650
+              ? "All recorded history"
+              : date(start - (days - 1) * D) +
+                " – " +
+                date(now, { day: "numeric", month: "long", year: "numeric" })) +
+        '</p></div><div class="appearance"><button class="state" title="Garmin connection" aria-label="Garmin connection"></button><button id="config">Config</button><div class="seg" role="group" aria-label="Appearance"><button aria-label="Light mode" title="Light mode" data-mode="light">' +
         icon("Day") +
         '</button><button aria-label="Dark mode" title="Dark mode" data-mode="dark">' +
         icon("Sleep") +
         "</button></div></div>";
+      $("#config").onclick = openSettings;
       syncAppearance();
       $("#period").innerHTML =
         range +
@@ -4687,9 +5256,12 @@
         ]);
         if (version != seq) return;
 
-        let acts = o.activitysummary
-            .filter((x) => x.elapsedduration > 0)
-            .reverse(),
+        const rows =
+          page === "Activities"
+            ? (await request("activities?start=0")).activitysummary
+            : o.activitysummary;
+        if (version !== seq) return;
+        let acts = rows.filter((x) => x.elapsedduration > 0).reverse(),
           act = acts.find((x) => x.activityid == selected) || acts[0],
           r = {},
           selector = "";
@@ -4701,7 +5273,7 @@
           } catch {}
           selector =
             '<div class="trainingBar">' +
-            trainingPicker(acts, act) +
+            trainingPicker(acts.slice(0, 30), act) +
             '<button id="compare">Compare</button></div><div id="comparison"></div><dialog class="training" id="compareDialog" aria-labelledby="compareTitle"><header><h2 id="compareTitle">Compare activities</h2><button id="closeCompare" aria-label="Close">✕</button></header><input type="search" aria-label="Search all activities" placeholder="Search all activities"><p></p><div class="choices"></div></dialog>';
           r = await trackFor(act);
           normalizeCadence(act, r.activitygps);
@@ -4743,7 +5315,7 @@
               } catch {}
               draw();
             };
-          bindTraining();
+          bindTraining(acts, act);
           setupCompare(act);
         }
         initMap(r.activitygps);

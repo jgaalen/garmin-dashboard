@@ -2,7 +2,7 @@
 
 A self-hosted dashboard for one Garmin Connect account. The Rust service polls Garmin every five minutes and serves SVG charts from an embedded BreakTest DB database. One container, one persistent volume, no separate database service. Python is used for interactive sign-in and the container health check.
 
-Explore daily metrics, sleep, training and activities. Compare workouts by elapsed time, zoom into charts, and follow the route on a map. Trends can stack distance by sport or show the Garmin daily total. Sport statistics use recorded days, including days with no matching workout.
+Explore daily metrics, sleep, training and activities. Compare workouts by elapsed time, zoom into charts, and follow the route on a map. Trends stacks activity counts and distance by sport, with day, week and month totals. Choose Only to isolate one sport. Daily total switches distance to all Garmin movement. Sport statistics use recorded days, including days with no matching workout.
 
 ## Start with Docker Compose
 
@@ -28,7 +28,7 @@ Set these variables in a local `.env` file before starting.
 | GARMIN_POLL | on | Set to off to view stored data without polling |
 | GARMIN_IMAGE | ghcr.io/jgaalen/garmin-dashboard:latest | Image or pinned tag |
 
-**The dashboard and its read API have no access control.** Keep the default loopback binding or use a trusted network and an authenticated proxy. Anyone who can reach the web port can read health and location data. Maps request public OpenFreeMap or OpenStreetMap tiles for the viewed area. Viewing a workout may request its heart-rate zone limits from Garmin. Calendar dates currently use Europe/Amsterdam.
+**The dashboard and its read API have no access control.** Keep the default loopback binding or use a trusted network and an authenticated proxy. Anyone who can reach the web port can read health and location data. Street maps request OpenFreeMap or OpenStreetMap tiles for the viewed area. Satellite uses [PDOK aerial imagery](https://www.pdok.nl/) from Samenwerkingsverband Beeldmateriaal for Dutch routes and [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 and 2017) elsewhere, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Satellite coverage and detail vary by location. Viewing a workout may request its heart-rate zone limits from Garmin. The collector uses Europe/Amsterdam calendar days. Config changes the dashboard time zone, date, clock and number formats, default range, chart scale, average lines, speed units, zone bands and map preferences per browser. The middle 95% view clips line charts at the 2.5th and 97.5th percentiles. Use the chart badge to restore the full scale. Raw values stay available in tooltips. The activity picker pages through the full history independently of the range selector.
 
 ## Storage and upgrades
 
