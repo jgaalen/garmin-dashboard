@@ -1466,7 +1466,28 @@
       margin: 0;
       height: 6px;
     }
-    #activityTools + .grid > article:first-child {
+    .zonePair {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      align-items: center;
+      font-size: 12px;
+      padding: 4px 0;
+      border-top: 1px solid var(--line);
+    }
+    .zonePair .zoneRow {
+      grid-template-columns: 14px 80px 1fr 46px 36px;
+      gap: 4px;
+      min-height: 20px;
+      font-size: 11px;
+    }
+    .routeTip .routeB {
+      color: #74bbff;
+      margin-top: 5px;
+      border-top: 1px solid #ffffff36;
+      padding-top: 4px;
+    }
+    #activityTools + .grid:not(:has(#hrCard)) > article:first-child,
+    #activityTools + .grid:has(#hrCard) + .grid > article:first-child {
       grid-column: span 12;
     }
     @media (max-width: 850px) {
@@ -3987,6 +4008,34 @@
     try {
       showZones = localStorage.getItem("garmin-zones") !== "off";
     } catch {}
+    function zoneSummary(zones, total, limits, other, otherLimits) {
+      const second =
+        other && zones.map((_, i) => other["hrtimeinzone_" + (i + 1)] || 0);
+      const totalB = second?.reduce((a, b) => a + b, 0);
+      if (!total && !totalB) return "";
+      function row(i, v, sum, bounds, id, color) {
+        const pct = sum ? (100 * v) / sum : 0;
+        const label = bounds
+          ? bounds[i] + (i === 4 ? "+" : "–" + (bounds[i + 1] - 1)) + " bpm"
+          : "";
+        const secs = Math.round(v);
+        const time = sum
+          ? Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0")
+          : "—";
+        return `<div class="zoneRow"><b style="color:${color}">${id}</b><div>${label}</div><div class="meter"><div style="background:${color};width:${pct}%"></div></div><span>${time}</span><span>${sum ? (pct > 0 && pct < 1 ? "&lt;1" : Math.round(pct)) + "%" : "—"}</span></div>`;
+      }
+      return (
+        '<section class="zoneSummary"><h3>Time in heart rate zones</h3>' +
+        zones
+          .map((v, i) =>
+            second
+              ? `<div class="zonePair"><b>Z${i + 1}</b><div>${row(i, v, total, limits, "A", "var(--accent)")}${row(i, second[i], totalB, otherLimits, "B", "var(--distance)")}</div></div>`
+              : row(i, v, total, limits, "Z" + (i + 1), zoneColors[i]),
+          )
+          .join("") +
+        "</section>"
+      );
+    }
     function heartPanel(g, zones, total, limits) {
       const html = one("Heart rate", g, "heartrate", red, "bpm");
       charts.at(-1).limits = limits;
@@ -3995,35 +4044,7 @@
           showZones +
           '">Zones</button>'
         : "";
-      const rows = zones.map((v, i) => {
-        const percent = (v / total) * 100;
-        const label = limits
-          ? limits[i] + (i === 4 ? "+" : "–" + (limits[i + 1] - 1)) + " bpm"
-          : "";
-        const secs = Math.round(v);
-        const time =
-          Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
-        return (
-          '<div class="zoneRow"><b>Z' +
-          (i + 1) +
-          "</b><div>" +
-          label +
-          '</div><div class="meter"><div style="background:' +
-          zoneColors[i] +
-          ";width:" +
-          percent +
-          '%"></div></div><span>' +
-          time +
-          "</span><span>" +
-          (percent > 0 && percent < 1 ? "&lt;1" : Math.round(percent)) +
-          "%</span></div>"
-        );
-      });
-      const summary = total
-        ? '<section class="zoneSummary"><h3>Time in heart rate zones</h3>' +
-          rows.join("") +
-          "</section>"
-        : "";
+      const summary = zoneSummary(zones, total, limits);
       return html
         .replace("<article ", '<article id="hrCard" ')
         .replace("</h3>", "</h3>" + toggle)
@@ -4120,7 +4141,7 @@
         });
       return library;
     }
-    function initMap(rows) {
+    function initMap(rows, other, shift = 0) {
       mapObserver?.disconnect();
       disposeMap();
       movePin = () => {};
@@ -4136,18 +4157,21 @@
         right = -Infinity,
         bottom = -Infinity,
         previous;
-      const gps = rows.filter(validPosition);
+      const gps = rows.filter(validPosition),
+        gpsB = other?.filter(validPosition) || [];
       const credit = el.querySelector(".credit"),
         streetCredit = credit.innerHTML;
       let satellite = prefs.mapStyle === "satellite";
       // Prefer detailed Dutch orthophotos when the entire track is in coverage.
-      const dutch = gps.every(
-        (p) =>
-          p.latitude >= 50.75 &&
-          p.latitude <= 53.56 &&
-          p.longitude >= 3.35 &&
-          p.longitude <= 7.22,
-      );
+      const dutch = gps
+        .concat(gpsB)
+        .every(
+          (p) =>
+            p.latitude >= 50.75 &&
+            p.latitude <= 53.56 &&
+            p.longitude >= 3.35 &&
+            p.longitude <= 7.22,
+        );
       let aerial = dutch;
       const globalCredit =
         '<a href="https://cloudless.eox.at/" target="_blank" rel="noopener noreferrer">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
@@ -4165,7 +4189,7 @@
             : globalCredit
           : streetCredit;
       }
-      const pts = gps.map(({ latitude, longitude }) => {
+      function project({ latitude, longitude }) {
         let x = (longitude + 180) / 360,
           y =
             (1 - Math.asinh(Math.tan((latitude * Math.PI) / 180)) / Math.PI) /
@@ -4177,30 +4201,38 @@
         top = Math.min(top, y);
         bottom = Math.max(bottom, y);
         return [x, y];
-      });
+      }
+      const pts = gps.map(project),
+        ptsB = gpsB.map(project);
       const tip = document.createElement("div");
       tip.className = "routeTip";
       tip.hidden = true;
       el.append(tip);
-      const meters = new Float64Array(gps.length);
-      const speeds = gps.map((p, i) => {
-        if (i) {
-          const prev = gps[i - 1];
-          const dx =
-            (p.longitude - prev.longitude) *
-            Math.cos((p.latitude * Math.PI) / 180);
-          meters[i] =
-            Number.isFinite(p.distance) && p.distance >= meters[i - 1]
-              ? p.distance
-              : meters[i - 1] +
-                111195 * Math.hypot(dx, p.latitude - prev.latitude);
-        } else meters[i] = p.distance || 0;
-        return Number.isFinite(p.speed)
-          ? p.speed
-          : i && p.t > gps[i - 1].t
-            ? ((meters[i] - meters[i - 1]) * 1000) / (p.t - gps[i - 1].t)
-            : 0;
-      });
+      function routeStats(gps) {
+        const meters = new Float64Array(gps.length);
+        const speeds = gps.map((p, i) => {
+          if (i) {
+            const prev = gps[i - 1];
+            const dx =
+              (p.longitude - prev.longitude) *
+              Math.cos((p.latitude * Math.PI) / 180);
+            meters[i] =
+              Number.isFinite(p.distance) && p.distance >= meters[i - 1]
+                ? p.distance
+                : meters[i - 1] +
+                  111195 * Math.hypot(dx, p.latitude - prev.latitude);
+          } else meters[i] = p.distance || 0;
+          return Number.isFinite(p.speed)
+            ? p.speed
+            : i && p.t > gps[i - 1].t
+              ? ((meters[i] - meters[i - 1]) * 1000) / (p.t - gps[i - 1].t)
+              : 0;
+        });
+        return { meters, speeds };
+      }
+      const stats = routeStats(gps),
+        statsB = routeStats(gpsB),
+        { speeds } = stats;
       const palette = [
         "#3756ce",
         "#1976d4",
@@ -4239,7 +4271,7 @@
           ),
         ),
       );
-      const gradient = prefs.gradient && fast - slow > 0.03;
+      const gradient = !other && prefs.gradient && fast - slow > 0.03;
       const paths = [];
       if (gradient) {
         const ink = el.querySelector("#ink");
@@ -4262,7 +4294,8 @@
           '<div class="paceKey">Slower<i></i>Faster</div>',
         );
       }
-      let pixels = [];
+      let pixels = [],
+        pixelsB = [];
       const pin = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "circle",
@@ -4273,6 +4306,22 @@
       pin.setAttribute("stroke", "white");
       pin.setAttribute("stroke-width", 2.5);
       pin.style.display = "none";
+      const pinB = pin.cloneNode(false);
+      pinB.id = "cursorPinB";
+      pinB.setAttribute("fill", "#137ae7");
+      if (other) {
+        el.querySelector("#ink").insertAdjacentHTML(
+          "afterend",
+          '<path id="haloB" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="9 6"/><path id="inkB" fill="none" stroke="#137ae7" stroke-width="4" stroke-dasharray="9 6"/>',
+        );
+        el.querySelector("svg").append(pinB);
+        $("#routeCard small").textContent =
+          "A · " +
+          fmt(gps.length) +
+          " / B · " +
+          fmt(gpsB.length) +
+          " GPS points";
+      }
       el.querySelector("svg").append(pin);
       let vector,
         loading = false,
@@ -4367,10 +4416,10 @@
           (x * world - x0).toFixed(1),
           (y * world - y0).toFixed(1),
         ];
-        movePin = (t) => {
+        function timePin(t, gps, pts, pin) {
           let lo = 0,
             hi = gps.length - 1;
-          if (t == null) {
+          if (t == null || !gps.length) {
             pin.style.display = "none";
             return;
           }
@@ -4388,14 +4437,25 @@
           pin.setAttribute("cx", x);
           pin.setAttribute("cy", y);
           pin.style.display = "";
+        }
+        movePin = (t) => {
+          timePin(t, gps, pts, pin);
+          timePin(t == null ? null : t - shift, gpsB, ptsB, pinB);
         };
-        tip.hidden = true;
-        pin.style.display = "none";
+        clearRouteTip();
+        if (other) {
+          pixelsB = ptsB.map(([x, y]) => [x * world - x0, y * world - y0]);
+          const path = ptsB.length
+            ? "M" + ptsB.map((pt) => xy(pt).join(" ")).join("L")
+            : "";
+          for (const node of el.querySelectorAll("#inkB,#haloB"))
+            node.setAttribute("d", path);
+        }
         pixels = pts.map(([x, y]) => [x * world - x0, y * world - y0]);
         const coords = pixels.map(
           ([x, y]) => x.toFixed(1) + " " + y.toFixed(1),
         );
-        const d = "M" + coords.join("L");
+        const d = coords.length ? "M" + coords.join("L") : "";
         el.querySelector("#trace").setAttribute("d", d);
         if (gradient) {
           const pieces = palette.map(() => "");
@@ -4408,6 +4468,10 @@
           paths.forEach((p, i) => p.setAttribute("d", pieces[i]));
         } else el.querySelector("#ink").setAttribute("d", d);
         circles.forEach((c, i) => {
+          if (!pts.length) {
+            c.style.display = "none";
+            return;
+          }
           const [x, y] = xy(i ? pts.at(-1) : pts[0]);
           c.setAttribute("cx", x);
           c.setAttribute("cy", y);
@@ -4546,6 +4610,7 @@
         el.setPointerCapture(e.pointerId);
       };
       function clearRouteTip() {
+        pinB.style.display = "none";
         tip.hidden = true;
         pin.style.display = "none";
       }
@@ -4557,41 +4622,86 @@
           const rect = el.getBoundingClientRect(),
             x = ((e.clientX - rect.left) * el.clientWidth) / rect.width,
             y = ((e.clientY - rect.top) * el.clientHeight) / rect.height;
-          let best = 16 * 16,
-            index = -1;
-          for (let i = 1; i < pixels.length; i++) {
-            const a = pixels[i - 1],
-              b = pixels[i],
-              dx = b[0] - a[0],
-              dy = b[1] - a[1];
-            const f = Math.max(
-              0,
-              Math.min(
-                1,
-                ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1),
-              ),
-            );
-            const dist = (x - a[0] - f * dx) ** 2 + (y - a[1] - f * dy) ** 2;
-            if (dist < best) {
-              best = dist;
-              index = f > 0.5 ? i : i - 1;
+          function nearest(pixels, x, y) {
+            let best = Infinity,
+              px,
+              py,
+              index = -1;
+            for (let i = 1; i < pixels.length; i++) {
+              const a = pixels[i - 1],
+                b = pixels[i],
+                dx = b[0] - a[0],
+                dy = b[1] - a[1];
+              const f = Math.max(
+                0,
+                Math.min(
+                  1,
+                  ((x - a[0]) * dx + (y - a[1]) * dy) /
+                    (dx * dx + dy * dy || 1),
+                ),
+              );
+              const dist = (x - a[0] - f * dx) ** 2 + (y - a[1] - f * dy) ** 2;
+              if (dist < best) {
+                best = dist;
+                px = a[0] + f * dx;
+                py = a[1] + f * dy;
+                index = f > 0.5 ? i : i - 1;
+              }
             }
+            return { index, dist: Math.sqrt(best), px, py };
           }
-          if (index < 0) return clearRouteTip();
-          const p = gps[index],
-            speed = speeds[index];
-          movePin(p.t);
+          let hit = nearest(pixels, x, y),
+            hitB = nearest(pixelsB, x, y);
+          const first = hit.dist <= hitB.dist ? hit : hitB;
+          if (first.dist > 16) return clearRouteTip();
+          // Match the second route to the snapped position, independent of zoom.
+          if (other) {
+            const lat = (first === hit ? gps : gpsB)[first.index].latitude;
+            const radius =
+              (30 * 256 * 2 ** z) /
+              (40075017 * Math.cos((lat * Math.PI) / 180));
+            const match = nearest(
+              first === hit ? pixelsB : pixels,
+              first.px,
+              first.py,
+            );
+            if (match.dist > radius) match.index = -1;
+            if (first === hit) hitB = match;
+            else hit = match;
+          }
+          function reading(hit, track, stats, pin, id) {
+            const i = hit.index,
+              p = track[i],
+              speed = stats.speeds[i];
+            const title =
+              '<b class="route' + id + '">' + (other ? id + " · " : "");
+            if (!p) {
+              pin.style.display = "none";
+              return (
+                title + (track.length ? "No nearby point" : "No GPS") + "</b>"
+              );
+            }
+            pin.setAttribute("cx", hit.px);
+            pin.setAttribute("cy", hit.py);
+            pin.style.display = "";
+            return (
+              title +
+              (speed > 0.1
+                ? showSpeed
+                  ? fmt(speed * units.factor, 1) + " " + units.speed
+                  : paceText(units.length / speed / 60) + " " + units.pace
+                : "Stopped") +
+              "</b>" +
+              fmt(stats.meters[i] / units.length, 1) +
+              " " +
+              units.distance +
+              " · " +
+              (p.heartrate > 0 ? fmt(p.heartrate) + " bpm" : "— bpm")
+            );
+          }
           tip.innerHTML =
-            "<b>" +
-            (speed > 0.1
-              ? paceText(units.length / speed / 60) + " " + units.pace
-              : "Stopped") +
-            "</b>" +
-            fmt(meters[index] / units.length, 1) +
-            " " +
-            units.distance +
-            " · " +
-            (p.heartrate > 0 ? fmt(p.heartrate) + " bpm" : "— bpm");
+            reading(hit, gps, stats, pin, "A") +
+            (other ? reading(hitB, gpsB, statsB, pinB, "B") : "");
           tip.hidden = false;
           tip.style.left =
             Math.max(
@@ -5475,7 +5585,7 @@
       );
     }
     let comparison = null;
-    function setupCompare(act) {
+    function setupCompare(act, primary) {
       const dialog = $("#compareDialog"),
         list = dialog.querySelector(".choices"),
         input = dialog.querySelector("input"),
@@ -5483,6 +5593,30 @@
         base = fullRange.slice(),
         title = $("#activityTools > div:first-child");
       const original = title.innerHTML;
+      const tools = $("#activityTools"),
+        routeGrid = $("#hrCard").parentElement;
+      const zones = [1, 2, 3, 4, 5].map((i) => act["hrtimeinzone_" + i] || 0);
+      function routeComparison(x, data, shift) {
+        const gps = primary.activitygps,
+          other = data?.activitygps;
+        routeGrid.firstElementChild.outerHTML = route(
+          other ? gps.concat(other) : gps,
+        );
+        initMap(gps, other, shift);
+        $("#hrCard .zoneSummary")?.remove();
+        $("#hrCard").insertAdjacentHTML(
+          "beforeend",
+          zoneSummary(
+            zones,
+            zones.reduce((a, b) => a + b, 0),
+            primary.zoneLimits,
+            x,
+            data?.zoneLimits,
+          ),
+        );
+        if (x) routeGrid.before(tools);
+        else routeGrid.after(tools);
+      }
       function reset() {
         comparison = null;
         fullRange = base;
@@ -5531,6 +5665,7 @@
         }
         reset();
         comparison = x;
+        routeComparison(x, data, shift);
         fullRange = [act.t, Math.max(base[1], end)];
         charts.forEach((chart, i) => (chart.other = pairs[i]));
         const key = (a, id) =>
@@ -5565,6 +5700,7 @@
         for (const b of document.querySelectorAll(".clearCompare"))
           b.onclick = () => {
             reset();
+            routeComparison();
             draw();
           };
         $("#compare").textContent = "Change";
@@ -5929,7 +6065,7 @@
               draw();
             };
           bindTraining(acts, act);
-          setupCompare(act);
+          setupCompare(act, r);
         }
         initMap(r.activitygps);
         draw();
@@ -5974,7 +6110,9 @@
       $("#connectTitle").textContent = "Garmin connection";
       $("#connectText").textContent = "Checking connection…";
       try {
-        const response = await fetch("/connection", { cache: "no-store" });
+        const response = await fetch("/connection?storage=1", {
+          cache: "no-store",
+        });
         if (!response.ok) throw Error();
         const info = await response.json(),
           s = info.status;
@@ -6006,7 +6144,13 @@
           ["Last checked", stamp(s?.checked)],
           ["Watch upload", stamp(s?.watch)],
           ["Poll interval", "5 minutes"],
-          ["Storage", "Embedded BreakTest DB"],
+          [
+            "Storage",
+            "Embedded BreakTest DB" +
+              (Number.isFinite(info.storageBytes)
+                ? " (" + fmt(info.storageBytes / 1e6, 1) + " MB)"
+                : ""),
+          ],
         ];
         $("#connectFacts").innerHTML = rows
           .map(

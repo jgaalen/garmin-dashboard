@@ -39,10 +39,36 @@ impl Settings {
         Ok(Self { polling, history })
     }
 }
-pub async fn connection(State(app): State<App>) -> Json<V> {
+async fn storage_bytes() -> Option<u64> {
+    let output = Command::new("du")
+        .args(["-sk", "/data/db"])
+        .output()
+        .await
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    std::str::from_utf8(&output.stdout)
+        .ok()?
+        .split_whitespace()
+        .next()?
+        .parse::<u64>()
+        .ok()?
+        .checked_mul(1024)
+}
+
+pub async fn connection(
+    State(app): State<App>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Json<V> {
+    let bytes = if q.contains_key("storage") {
+        storage_bytes().await
+    } else {
+        None
+    };
     let settings = *app.settings.borrow();
     Json(json!({"connected":std::path::Path::new(SESSION).is_file(),
-        "polling":settings.polling,"history":settings.history,
+        "polling":settings.polling,"history":settings.history,"storageBytes":bytes,
         "imported":std::path::Path::new("/data/session/checkpoint").exists(),
         "status":app.status.read().await.clone()}))
 }

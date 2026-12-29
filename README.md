@@ -19,7 +19,7 @@ If port 8095 is in use, change **8095** in the command and browser address. Leav
 
 Open [the dashboard](http://127.0.0.1:8095/) on the Docker host. In the **Garmin Connect wizard**, choose your initial history (14 days by default), enter your Garmin email and password, and provide a verification code if prompted. The session is saved in the volume. The password is discarded. Larger imports take longer and may encounter Garmin rate limits.
 
-The green dot means polling recently succeeded. The minutes show how long ago the watch uploaded data. Click the status for exact timestamps. Use the gear in the top right to pause or resume polling, choose metric or imperial units, and customize the dashboard. Polling and initial history are shared across browsers. History can be changed until the first import completes.
+The green dot means polling recently succeeded. The minutes show how long ago the watch uploaded data. Click the status for exact timestamps and the disk space used by the embedded database. Use the gear in the top right to pause or resume polling, choose metric or imperial units, and customize the dashboard. Polling and initial history are shared across browsers. History can be changed until the first import completes.
 
 For Docker Compose, download [compose.yaml](https://raw.githubusercontent.com/jgaalen/garmin-dashboard/main/compose.yaml) and run `docker compose up -d`. Optional settings in `.env` are `GARMIN_BIND` (defaults to 127.0.0.1) and `GARMIN_IMAGE` (defaults to the latest image).
 
@@ -29,7 +29,7 @@ Screenshots use simulated data and a fictional route.
 
 ![Overview with daily health metrics and charts](docs/overview.png)
 
-Hover over a route for pace, distance and heart rate. The optional gradient shows relative speed within the workout.
+Hover over a route for pace, distance and heart rate. The optional gradient shows relative speed within the workout. In Compare, the solid orange route is A and the dashed blue route is B. Hover to match the other route within 30 metres of the selected location. Graphs align by elapsed time. The zone bars show each activity's own limits and share of recorded zone time.
 
 ![Activities with route and heart rate zones](docs/activities.png)
 
