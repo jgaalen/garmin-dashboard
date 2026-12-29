@@ -18,6 +18,7 @@ struct App {
     http: reqwest::Client,
     db: Arc<breaktest_db::Database>,
     schema: Arc<V>,
+    settings: tokio::sync::watch::Sender<setup::Settings>,
     setup: Arc<tokio::sync::Mutex<setup::Setup>>,
     status: Arc<RwLock<V>>,
 }
@@ -67,7 +68,9 @@ async fn api(
     if end <= start || end - start > limit * 86400000 {
         return Err(StatusCode::BAD_REQUEST);
     }
-    let mut out = json!({"status":a.status.read().await.clone()});
+    let mut status = a.status.read().await.clone();
+    status["paused"] = json!(!a.settings.borrow().polling);
+    let mut out = json!({"status":status});
     for name in names {
         let cols = a.cols(name);
         let rows = a
@@ -162,6 +165,7 @@ async fn main() -> Result<()> {
             .build()?,
         schema: Arc::new(serde_json::from_slice(&fs::read("schema.json")?)?),
         db: Arc::new(db),
+        settings: tokio::sync::watch::channel(setup::Settings::load()?).0,
         setup: Default::default(),
         status: Default::default(),
     };
@@ -172,9 +176,7 @@ async fn main() -> Result<()> {
     if let Some(date) = std::env::var_os("RESTORE_LAPS_DATE") {
         return garmin::restore_laps(&app, &date.to_string_lossy()).await;
     }
-    if std::env::var("GARMIN_POLL").as_deref() != Ok("off") {
-        tokio::spawn(garmin::run(app.clone()));
-    }
+    tokio::spawn(garmin::run(app.clone()));
     let shutdown = app.clone();
     let router = Router::new()
         .route(
@@ -205,6 +207,7 @@ async fn main() -> Result<()> {
             "/connection",
             get(setup::connection)
                 .post(setup::connect)
+                .put(setup::configure)
                 .layer(axum::extract::DefaultBodyLimit::max(4096)),
         )
         .route("/health", get(|| async { "ok" }))

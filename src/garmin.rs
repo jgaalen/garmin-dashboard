@@ -555,13 +555,7 @@ async fn sync(app: &App) -> Result<i64> {
             .with_timezone(&Amsterdam)
             .date_naive()
     };
-    let days = std::env::var("GARMIN_HISTORY_DAYS")
-        .unwrap_or_else(|_| "14".into())
-        .parse::<u64>()?;
-    ensure!(
-        (1..=3650).contains(&days),
-        "GARMIN_HISTORY_DAYS must be between 1 and 3650"
-    );
+    let days = app.settings.borrow().history;
     let mut day = if last == 0 {
         date(t) - chrono::Days::new(days - 1)
     } else {
@@ -593,17 +587,27 @@ async fn sync(app: &App) -> Result<i64> {
         if done {
             break;
         }
-        day = day.succ_opt().unwrap()
+        day = day.succ_opt().unwrap();
+        if !app.settings.borrow().polling {
+            return Ok(last);
+        }
+        tokio::time::sleep(std::time::Duration::from_secs(2)).await;
     }
     fs::write("/data/session/checkpoint.tmp", t.to_string())?;
     fs::rename("/data/session/checkpoint.tmp", "/data/session/checkpoint")?;
     Ok(t)
 }
 pub async fn run(app: App) {
+    let mut changes = app.settings.subscribe();
     loop {
+        let config = *changes.borrow_and_update();
         if !std::path::Path::new(FILE).is_file() {
             *app.status.write().await = json!({"ok":false,"login":true});
             tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+            continue;
+        }
+        if !config.polling {
+            let _ = changes.changed().await;
             continue;
         }
         let a = app.clone();
@@ -621,7 +625,10 @@ pub async fn run(app: App) {
         }
         *app.status.write().await =
             json!({"ok":r.is_ok(),"watch":r.ok(),"checked":Utc::now().timestamp_millis()});
-        tokio::time::sleep(std::time::Duration::from_secs(300)).await
+        tokio::select! {
+            _=tokio::time::sleep(std::time::Duration::from_secs(300))=>{},
+            _=changes.changed()=>{},
+        }
     }
 }
 #[cfg(test)]

@@ -13,10 +13,63 @@ pub struct Setup {
     attempts: Vec<Instant>,
 }
 
+const CONFIG: &str = "/data/session/sync.json";
+
+#[derive(Clone, Copy, PartialEq)]
+pub struct Settings {
+    pub polling: bool,
+    pub history: u64,
+}
+impl Settings {
+    pub fn load() -> Result<Self> {
+        if !std::path::Path::new(CONFIG).try_exists()? {
+            return Ok(Self {
+                polling: true,
+                history: 14,
+            });
+        }
+        Self::parse(&serde_json::from_slice(&fs::read(CONFIG)?)?)
+    }
+    fn parse(value: &V) -> Result<Self> {
+        let history = value["history"]
+            .as_u64()
+            .filter(|n| (1..=3650).contains(n))
+            .context("invalid history")?;
+        let polling = value["polling"].as_bool().context("missing polling")?;
+        Ok(Self { polling, history })
+    }
+}
 pub async fn connection(State(app): State<App>) -> Json<V> {
+    let settings = *app.settings.borrow();
     Json(json!({"connected":std::path::Path::new(SESSION).is_file(),
-        "polling":std::env::var("GARMIN_POLL").as_deref()!=Ok("off"),
+        "polling":settings.polling,"history":settings.history,
+        "imported":std::path::Path::new("/data/session/checkpoint").exists(),
         "status":app.status.read().await.clone()}))
+}
+pub async fn configure(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Json(body): Json<V>,
+) -> Result<StatusCode, StatusCode> {
+    same_origin(&headers)?;
+    let _guard = app.setup.lock().await;
+    let settings = Settings::parse(&body).map_err(|_| StatusCode::BAD_REQUEST)?;
+    if settings.history != app.settings.borrow().history
+        && std::path::Path::new("/data/session/checkpoint").exists()
+    {
+        return Err(StatusCode::CONFLICT);
+    }
+    let temp = format!("{CONFIG}.tmp");
+    fs::write(
+        &temp,
+        json!({"history":settings.history,"polling":settings.polling}).to_string(),
+    )
+    .and_then(|_| fs::rename(temp, CONFIG))
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    if *app.settings.borrow() != settings {
+        app.settings.send_replace(settings);
+    }
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn helper(input: V) -> Result<V> {
@@ -40,13 +93,7 @@ pub async fn connect(
     headers: HeaderMap,
     Json(body): Json<V>,
 ) -> Result<Json<V>, StatusCode> {
-    if headers.get("x-garmin-setup").and_then(|v| v.to_str().ok()) != Some("1")
-        || headers
-            .get("sec-fetch-site")
-            .is_some_and(|v| v != "same-origin")
-    {
-        return Err(StatusCode::FORBIDDEN);
-    }
+    same_origin(&headers)?;
     let mut setup = app.setup.try_lock().map_err(|_| StatusCode::CONFLICT)?;
     if std::path::Path::new(SESSION).exists() {
         return Err(StatusCode::CONFLICT);
@@ -108,4 +155,15 @@ pub async fn connect(
     } else {
         StatusCode::UNAUTHORIZED
     })
+}
+
+fn same_origin(headers: &HeaderMap) -> Result<(), StatusCode> {
+    if headers.get("x-garmin-setup").and_then(|v| v.to_str().ok()) != Some("1")
+        || headers
+            .get("sec-fetch-site")
+            .is_some_and(|v| v != "same-origin")
+    {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    Ok(())
 }
