@@ -10,11 +10,13 @@ use chrono::Utc;
 use serde_json::{Value as V, json};
 use std::{collections::HashMap, fs, sync::Arc};
 use tokio::sync::RwLock;
+mod access;
 mod db;
 mod garmin;
 mod setup;
 #[derive(Clone)]
 struct App {
+    access: Arc<tokio::sync::Mutex<access::Access>>,
     http: reqwest::Client,
     db: Arc<breaktest_db::Database>,
     schema: Arc<V>,
@@ -70,6 +72,7 @@ async fn api(
     }
     let mut status = a.status.read().await.clone();
     status["paused"] = json!(!a.settings.borrow().polling);
+    status["interval"] = json!(a.settings.borrow().interval);
     let mut out = json!({"status":status});
     for name in names {
         let cols = a.cols(name);
@@ -187,6 +190,7 @@ async fn main() -> Result<()> {
         schema: Arc::new(serde_json::from_slice(&fs::read("schema.json")?)?),
         db: Arc::new(db),
         settings: tokio::sync::watch::channel(setup::Settings::load()?).0,
+        access: Arc::new(tokio::sync::Mutex::new(access::Access::load()?)),
         setup: Default::default(),
         status: Default::default(),
     };
@@ -231,8 +235,16 @@ async fn main() -> Result<()> {
                 .put(setup::configure)
                 .layer(axum::extract::DefaultBodyLimit::max(4096)),
         )
-        .route("/health", get(|| async { "ok" }))
         .route("/api/{group}", get(api))
+        .route_layer(axum::middleware::from_fn_with_state(
+            app.clone(),
+            access::guard,
+        ))
+        .route(
+            "/access",
+            axum::routing::post(access::change).layer(axum::extract::DefaultBodyLimit::max(4096)),
+        )
+        .route("/health", get(|| async { "ok" }))
         .with_state(app)
         .layer(tower_http::compression::CompressionLayer::new())
         .layer(axum::middleware::map_response(

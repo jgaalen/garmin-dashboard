@@ -19,6 +19,7 @@ const CONFIG: &str = "/data/session/sync.json";
 pub struct Settings {
     pub polling: bool,
     pub history: u64,
+    pub interval: u64,
 }
 impl Settings {
     pub fn load() -> Result<Self> {
@@ -26,6 +27,7 @@ impl Settings {
             return Ok(Self {
                 polling: true,
                 history: 14,
+                interval: 5,
             });
         }
         Self::parse(&serde_json::from_slice(&fs::read(CONFIG)?)?)
@@ -36,7 +38,18 @@ impl Settings {
             .filter(|n| (1..=3650).contains(n))
             .context("invalid history")?;
         let polling = value["polling"].as_bool().context("missing polling")?;
-        Ok(Self { polling, history })
+        let interval = match value.get("interval") {
+            None => 5,
+            Some(v) => v
+                .as_u64()
+                .filter(|n| (5..=1440).contains(n))
+                .context("invalid interval")?,
+        };
+        Ok(Self {
+            polling,
+            history,
+            interval,
+        })
     }
 }
 async fn storage_bytes() -> Option<u64> {
@@ -67,10 +80,13 @@ pub async fn connection(
         None
     };
     let settings = *app.settings.borrow();
-    Json(json!({"connected":std::path::Path::new(SESSION).is_file(),
+    let protected = app.access.lock().await.enabled();
+    Json(
+        json!({"protected":protected,"interval":settings.interval,"connected":std::path::Path::new(SESSION).is_file(),
         "polling":settings.polling,"history":settings.history,"storageBytes":bytes,
         "imported":std::path::Path::new("/data/session/checkpoint").exists(),
-        "status":app.status.read().await.clone()}))
+        "status":app.status.read().await.clone()}),
+    )
 }
 pub async fn configure(
     State(app): State<App>,
@@ -88,7 +104,8 @@ pub async fn configure(
     let temp = format!("{CONFIG}.tmp");
     fs::write(
         &temp,
-        json!({"history":settings.history,"polling":settings.polling}).to_string(),
+        json!({"history":settings.history,"polling":settings.polling,"interval":settings.interval})
+            .to_string(),
     )
     .and_then(|_| fs::rename(temp, CONFIG))
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
@@ -183,7 +200,7 @@ pub async fn connect(
     })
 }
 
-fn same_origin(headers: &HeaderMap) -> Result<(), StatusCode> {
+pub fn same_origin(headers: &HeaderMap) -> Result<(), StatusCode> {
     if headers.get("x-garmin-setup").and_then(|v| v.to_str().ok()) != Some("1")
         || headers
             .get("sec-fetch-site")
@@ -192,4 +209,17 @@ fn same_origin(headers: &HeaderMap) -> Result<(), StatusCode> {
         return Err(StatusCode::FORBIDDEN);
     }
     Ok(())
+}
+
+#[test]
+fn polling_limits_and_legacy_settings() {
+    let mut settings = json!({"history":14,"polling":true});
+    assert_eq!(Settings::parse(&settings).unwrap().interval, 5);
+    for value in [4, 5, 17, 1440, 1441] {
+        settings["interval"] = json!(value);
+        assert_eq!(
+            Settings::parse(&settings).is_ok(),
+            (5..=1440).contains(&value)
+        );
+    }
 }

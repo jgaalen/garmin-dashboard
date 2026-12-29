@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Unlock Garmin</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      background: #101012;
+      color: #fafafa;
+      font: 15px system-ui;
+      margin: 0;
+    }
+    form {
+      width: min(380px, 92vw);
+      background: #1d1d20;
+      border: 1px solid #37373b;
+      border-radius: 12px;
+      padding: 26px;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 22px;
+    }
+    input,
+    button {
+      font: inherit;
+      border: 1px solid #494950;
+      padding: 12px;
+      border-radius: 7px;
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+    }
+    input {
+      background: #121215;
+      color: white;
+    }
+    button {
+      background: #ff8745;
+      color: #111;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    p {
+      color: #ffae84;
+    }
+  </style>
+  <form>
+    <h1>Unlock Garmin</h1>
+    <label
+      >Dashboard key<input
+        type="password"
+        autofocus
+        required
+        autocomplete="current-password"
+    /></label>
+    <p role="alert"></p>
+    <button>Unlock</button>
+  </form>
+  <script>
+    document.querySelector("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const field = document.querySelector("input"),
+        note = document.querySelector("p");
+      try {
+        const r = await fetch("/access", {
+          method: "POST",
+          headers: {
+            "X-Garmin-Setup": "1",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action: "unlock", key: field.value }),
+        });
+        if (r.ok) location.reload();
+        else
+          note.textContent =
+            r.status === 429
+              ? "Too many attempts. Try again in a minute."
+              : "Unable to unlock. Check your dashboard key.";
+      } catch {
+        note.textContent = "Dashboard unavailable. Try again.";
+      }
+      field.value = "";
+    };
+  </script>
+</html>

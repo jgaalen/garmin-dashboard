@@ -5,6 +5,37 @@ use std::fs;
 use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 const FILE: &str = "/data/session/garmin_tokens.json";
+const LAST: &str = "/data/session/last-check.json";
+const RETRY: &str = "/data/session/retry-after";
+fn cooldown() -> i64 {
+    fs::read_to_string(RETRY)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or_default()
+}
+fn check_limit(response: reqwest::Response) -> Result<reqwest::Response> {
+    if response.status().as_u16() == 429 {
+        let now = Utc::now().timestamp();
+        let wait = response
+            .headers()
+            .get("retry-after")
+            .and_then(|h| h.to_str().ok())
+            .and_then(|v| {
+                v.parse::<i64>().ok().or_else(|| {
+                    httpdate::parse_http_date(v)
+                        .ok()?
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .ok()
+                        .map(|t| t.as_secs() as i64 - now)
+                })
+            })
+            .unwrap_or_default();
+        let until = now.saturating_add(wait.max(1800)).saturating_add(1);
+        fs::write(RETRY, until.max(cooldown()).to_string())?;
+        anyhow::bail!("Garmin rate limit, waiting before retry")
+    }
+    Ok(response)
+}
 struct Garmin<'a> {
     app: &'a App,
     auth: V,
@@ -17,26 +48,27 @@ impl Garmin<'_> {
         let id = self.auth["di_client_id"]
             .as_str()
             .context("missing client")?;
-        let v = self
-            .app
-            .http
-            .post("https://diauth.garmin.com/di-oauth2-service/oauth/token")
-            .basic_auth(id, Some(""))
-            .form(&[
-                ("client_id", id),
-                ("grant_type", "refresh_token"),
-                (
-                    "refresh_token",
-                    self.auth["di_refresh_token"]
-                        .as_str()
-                        .context("missing refresh")?,
-                ),
-            ])
-            .send()
-            .await?
-            .error_for_status()?
-            .json::<V>()
-            .await?;
+        let v = check_limit(
+            self.app
+                .http
+                .post("https://diauth.garmin.com/di-oauth2-service/oauth/token")
+                .basic_auth(id, Some(""))
+                .form(&[
+                    ("client_id", id),
+                    ("grant_type", "refresh_token"),
+                    (
+                        "refresh_token",
+                        self.auth["di_refresh_token"]
+                            .as_str()
+                            .context("missing refresh")?,
+                    ),
+                ])
+                .send()
+                .await?,
+        )?
+        .error_for_status()?
+        .json::<V>()
+        .await?;
         ensure!(v["access_token"].is_string(), "refresh rejected");
         self.auth["di_token"] = v["access_token"].clone();
         if v["refresh_token"].is_string() {
@@ -56,14 +88,16 @@ impl Garmin<'_> {
     async fn get(&mut self, path: &str) -> Result<V> {
         let url = format!("https://connectapi.garmin.com/{path}");
         for attempt in 0..2 {
-            let r = self
-                .app
-                .http
-                .get(&url)
-                .bearer_auth(self.auth["di_token"].as_str().context("missing token")?)
-                .header("Accept", "application/json")
-                .send()
-                .await?;
+            ensure!(Utc::now().timestamp() >= cooldown(), "Garmin cooldown");
+            let r = check_limit(
+                self.app
+                    .http
+                    .get(&url)
+                    .bearer_auth(self.auth["di_token"].as_str().context("missing token")?)
+                    .header("Accept", "application/json")
+                    .send()
+                    .await?,
+            )?;
             let status = r.status().as_u16();
             if status == 401 && attempt == 0 {
                 self.refresh().await?;
@@ -599,6 +633,12 @@ async fn sync(app: &App) -> Result<i64> {
 }
 pub async fn run(app: App) {
     let mut changes = app.settings.subscribe();
+    if let Ok(bytes) = fs::read(LAST)
+        && let Ok(status) = serde_json::from_slice::<V>(&bytes)
+        && status["checked"].is_i64()
+    {
+        *app.status.write().await = status;
+    }
     loop {
         let config = *changes.borrow_and_update();
         if !std::path::Path::new(FILE).is_file() {
@@ -608,6 +648,18 @@ pub async fn run(app: App) {
         }
         if !config.polling {
             let _ = changes.changed().await;
+            continue;
+        }
+        let checked = app.status.read().await["checked"]
+            .as_i64()
+            .unwrap_or_default();
+        let due = (checked + config.interval as i64 * 60000).max(cooldown().saturating_mul(1000));
+        let delay = due - Utc::now().timestamp_millis();
+        if delay > 0 {
+            tokio::select! {
+              _=tokio::time::sleep(std::time::Duration::from_millis(delay.min(86400000) as u64))=>{},
+              _=changes.changed()=>{},
+            }
             continue;
         }
         let a = app.clone();
@@ -623,11 +675,18 @@ pub async fn run(app: App) {
                     .unwrap_or("request failure")
             )
         }
-        *app.status.write().await =
-            json!({"ok":r.is_ok(),"watch":r.ok(),"checked":Utc::now().timestamp_millis()});
-        tokio::select! {
-            _=tokio::time::sleep(std::time::Duration::from_secs(300))=>{},
-            _=changes.changed()=>{},
+        let mut status = app.status.write().await;
+        let watch = if let Ok(t) = r {
+            json!(t)
+        } else {
+            status["watch"].clone()
+        };
+        *status = json!({"ok":r.is_ok(),"watch":watch,"checked":Utc::now().timestamp_millis(),"retryAfter":cooldown().saturating_mul(1000)});
+        if fs::write(format!("{LAST}.tmp"), status.to_string())
+            .and_then(|_| fs::rename(format!("{LAST}.tmp"), LAST))
+            .is_err()
+        {
+            eprintln!("Could not persist poll time");
         }
     }
 }
@@ -678,19 +737,21 @@ pub async fn zone_limits(app: &App, id: u64) -> Result<[u64; 5]> {
         return Ok(cached);
     }
     let auth: V = serde_json::from_slice(&fs::read(FILE)?)?;
-    let data: V = app
-        .http
-        .get(format!(
-            "https://connectapi.garmin.com/activity-service/activity/{id}/hrTimeInZones"
-        ))
-        .bearer_auth(auth["di_token"].as_str().context("missing token")?)
-        .header("Accept", "application/json")
-        .timeout(std::time::Duration::from_secs(3))
-        .send()
-        .await?
-        .error_for_status()?
-        .json()
-        .await?;
+    ensure!(Utc::now().timestamp() >= cooldown(), "Garmin cooldown");
+    let data: V = check_limit(
+        app.http
+            .get(format!(
+                "https://connectapi.garmin.com/activity-service/activity/{id}/hrTimeInZones"
+            ))
+            .bearer_auth(auth["di_token"].as_str().context("missing token")?)
+            .header("Accept", "application/json")
+            .timeout(std::time::Duration::from_secs(3))
+            .send()
+            .await?,
+    )?
+    .error_for_status()?
+    .json()
+    .await?;
     let mut limits = [0; 5];
     for row in list(&data) {
         let n = row["zoneNumber"].as_u64().unwrap_or_default();
