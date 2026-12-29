@@ -29,7 +29,7 @@ Screenshots use simulated data and a fictional route.
 
 ![Overview with daily health metrics and charts](docs/overview.png)
 
-Hover over a route for pace, distance and heart rate. The optional gradient shows relative speed within the workout. In Compare, the solid orange route is A and the dashed blue route is B. Hover to match the other route within 30 metres of the selected location. Graphs align by elapsed time. The zone bars show each activity's own limits and share of recorded zone time.
+Hover over a route for pace, distance and heart rate. The optional gradient shows relative speed within the workout. In Compare, the solid orange route is A and the dashed blue route is B. Hover to match the other route within 30 metres of the selected location. Graphs align by elapsed time by default. Choose **Distance** when both activities have recorded distance samples. Hover to see the elapsed time gap at the same kilometre or mile. **Swap A/B** exchanges the activities and preserves the current zoom. The zone bars show each activity's own limits and share of recorded zone time.
 
 ![Activities with route and heart rate zones](docs/activities.png)
 

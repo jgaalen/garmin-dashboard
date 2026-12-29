@@ -1340,6 +1340,18 @@
     .graphTip span {
       display: block;
     }
+    #compareAxis {
+      width: fit-content;
+      margin-top: 6px;
+    }
+    #compareAxis button {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+    #swapAB {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
     #comparison:not(:empty) {
       margin-bottom: 14px;
     }
@@ -2785,8 +2797,73 @@
       let s = Math.round(v * 60);
       return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     }
+    let distanceAxis = null;
+    // Both series already use A's clock. Index measured distances on that clock.
+    function distanceIndex(rows, shift) {
+      const samples = [];
+      for (const { t, distance } of rows) {
+        if (!Number.isFinite(distance) || distance < 0 || !Number.isFinite(t))
+          continue;
+        const prev = samples.at(-1);
+        if (prev && t + shift <= prev[0]) continue;
+        samples.push([t + shift, Math.max(prev?.[1] ?? 0, distance)]);
+      }
+      if (samples.length < 2 || samples.at(-1)[1] <= samples[0][1]) return null;
+      function interpolate(value, key) {
+        let lo = 0,
+          hi = samples.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (samples[mid][key] < value) lo = mid + 1;
+          else hi = mid;
+        }
+        const next = samples[lo],
+          prev = samples[lo - 1];
+        if (!next) return samples.at(-1)[1 - key];
+        if (!prev || next[key] === value) return next[1 - key];
+        return (
+          prev[1 - key] +
+          ((next[1 - key] - prev[1 - key]) * (value - prev[key])) /
+            (next[key] - prev[key])
+        );
+      }
+      const end = samples.at(-1)[1];
+      return {
+        end,
+        meters: (t) => interpolate(t, 0),
+        time: (m) => (m > end || m < samples[0][1] ? null : interpolate(m, 1)),
+      };
+    }
     function elapsed(t) {
-      let seconds = Math.max(0, Math.round((t - fullRange[0]) / 1000));
+      if (distanceAxis)
+        return (
+          fmt(
+            t / units.length,
+            (zoomRange || fullRange)[1] - (zoomRange || fullRange)[0] < 100
+              ? 3
+              : 2,
+          ) +
+          " " +
+          units.distance
+        );
+      return formatElapsed(t - fullRange[0]);
+    }
+    function distanceCaption(meters) {
+      const label = elapsed(meters);
+      const [a, b] = distanceAxis.map((track) => track.time(meters));
+      if (a == null || b == null) return label;
+      const gap = Math.round((b - a) / 1000);
+      if (!gap) return label + " · Even";
+      return (
+        label +
+        " · " +
+        (gap > 0 ? "A" : "B") +
+        " ahead " +
+        formatElapsed(Math.abs(gap) * 1000)
+      );
+    }
+    function formatElapsed(ms) {
+      let seconds = Math.max(0, Math.round(ms / 1000));
       return (
         (seconds >= 3600 ? Math.floor(seconds / 3600) + ":" : "") +
         String(Math.floor(seconds / 60) % 60).padStart(2, "0") +
@@ -2854,7 +2931,7 @@
         r = points[lo];
       if (lap) return l && t < l[2] ? l : null;
       const v = !l ? r : !r ? l : t - l[0] < r[0] - t ? l : r;
-      return v && Math.abs(v[0] - t) <= 10000 ? v : null;
+      return v && Math.abs(v[0] - t) <= (distanceAxis ? 30 : 10000) ? v : null;
     }
     function clearShared() {
       $(".tip").hidden = true;
@@ -2949,7 +3026,10 @@
               (Math.abs(t - anchor) * p.W) / (b - a),
             );
           }
-          const v = timeAt(p.points, t, p.lap);
+          const v =
+            distanceAxis && t > distanceAxis[0].end
+              ? null
+              : timeAt(p.points, t, p.lap);
           const active = p.el === el;
           p.tip.hidden = false;
           p.caption.hidden = !active;
@@ -2958,14 +3038,19 @@
               ? elapsed(Math.min(anchor, t)) +
                 " – " +
                 elapsed(Math.max(anchor, t))
-              : elapsed(t) + " elapsed · " + clock(t);
+              : distanceAxis
+                ? distanceCaption(t)
+                : elapsed(t) + " elapsed · " + clock(t);
           p.value.textContent = v
             ? (p.unit === units.pace
                 ? paceText(v[1])
                 : fmt(v[1], p.precision)) + (p.unit ? " " + p.unit : "")
             : "—";
           if (p.other) {
-            const v2 = timeAt(p.other, t, p.lap);
+            const v2 =
+              distanceAxis && t > distanceAxis[1].end
+                ? null
+                : timeAt(p.other, t, p.lap);
             p.value.textContent = "A  " + p.value.textContent;
             p.second.textContent =
               "B  " +
@@ -2979,7 +3064,18 @@
           }
           const flip = x > p.left + p.W / 2;
           p.tip.classList.toggle("flip", flip);
-          p.tip.style.left = x + (flip ? -8 : 8) + "px";
+          const offset = flip ? -8 : 8;
+          if (active && distanceAxis) {
+            const width = p.tip.offsetWidth;
+            const start = Math.max(
+              0,
+              Math.min(
+                p.el.clientWidth - width,
+                x + offset - (flip ? width : 0),
+              ),
+            );
+            p.tip.style.left = start + (flip ? width : 0) + "px";
+          } else p.tip.style.left = x + offset + "px";
         }
         movePin(t);
       };
@@ -2988,7 +3084,10 @@
         const t = fromEvent(e),
           start = anchor;
         anchor = null;
-        if (Math.abs(t - start) >= Math.max(2000, (5 * (b - a)) / W))
+        if (
+          Math.abs(t - start) >=
+          Math.max(distanceAxis ? 10 : 2000, (5 * (b - a)) / W)
+        )
           updateRange([Math.min(start, t), Math.max(start, t)]);
         else if (e.pointerType == "mouse") clearShared();
       };
@@ -3003,7 +3102,7 @@
     }
     function windowZoom(factor) {
       const [a, b] = zoomRange || fullRange,
-        span = Math.max(3000, (b - a) * factor);
+        span = Math.max(distanceAxis ? 10 : 3000, (b - a) * factor);
       if (span >= fullRange[1] - fullRange[0]) return updateRange(null);
       const start = Math.min(
         fullRange[1] - span,
@@ -3616,6 +3715,18 @@
               ["A", "var(--accent)", series[0][2]],
               ["B", "var(--distance)", other],
             ];
+            if (distanceAxis) {
+              series = series.map(([label, c, points], i) => {
+                const { meters } = distanceAxis[i];
+                return [
+                  label,
+                  c,
+                  points.map(([t, v, end, index]) =>
+                    lap ? [meters(t), v, meters(end), index] : [meters(t), v],
+                  ),
+                ];
+              });
+            }
           }
           series = series.map(([label, c, points]) => [
             label,
@@ -4570,8 +4681,10 @@
           pin.style.display = "";
         }
         movePin = (t) => {
-          timePin(t, gps, pts, pin);
-          timePin(t == null ? null : t - shift, gpsB, ptsB, pinB);
+          const a = t != null && distanceAxis ? distanceAxis[0].time(t) : t;
+          const b = t != null && distanceAxis ? distanceAxis[1].time(t) : t;
+          timePin(a, gps, pts, pin);
+          timePin(b == null ? null : b - shift, gpsB, ptsB, pinB);
         };
         clearRouteTip();
         if (other) {
@@ -5717,7 +5830,7 @@
       );
     }
     let comparison = null;
-    function setupCompare(act, primary) {
+    function setupCompare(act, primary, swap) {
       const dialog = $("#compareDialog"),
         list = dialog.querySelector(".choices"),
         input = dialog.querySelector("input"),
@@ -5750,6 +5863,7 @@
         else routeGrid.after(tools);
       }
       function reset() {
+        distanceAxis = null;
         comparison = null;
         fullRange = base;
         zoomRange = null;
@@ -5795,10 +5909,17 @@
             "No matching graph samples for this activity. Choose another.";
           return;
         }
+        const preferDistance = !!distanceAxis || swap?.distance;
         reset();
         comparison = x;
         routeComparison(x, data, shift);
-        fullRange = [act.t, Math.max(base[1], end)];
+        const timed = [act.t, Math.max(base[1], end)];
+        const tracks = [
+          distanceIndex(primary.activitygps, 0),
+          distanceIndex(g, shift),
+        ];
+        const canAlign = tracks.every(Boolean);
+        fullRange = timed;
         charts.forEach((chart, i) => (chart.other = pairs[i]));
         const key = (a, id) =>
           "<span>" +
@@ -5812,7 +5933,51 @@
           '<div class="compareKey">' +
           key(act, "A") +
           key(x, "B") +
-          '<button class="clearCompare">Remove</button></div><small>Elapsed time · A / B</small>';
+          '<button id="swapAB" class="chip">Swap A/B</button><button class="clearCompare">Remove</button></div><div class="seg" id="compareAxis" role="group" aria-label="Compare by"><button id="byTime">Elapsed time</button><button id="byDistance">Distance</button></div>';
+        const timeButton = $("#byTime"),
+          distanceButton = $("#byDistance");
+        distanceButton.disabled = !canAlign;
+        if (!canAlign)
+          distanceButton.title =
+            "Both activities need recorded distance samples";
+        function align(useDistance, range = null) {
+          distanceAxis = useDistance && canAlign ? tracks : null;
+          fullRange = distanceAxis
+            ? [0, Math.max(...tracks.map((track) => track.end))]
+            : timed;
+          zoomRange = range;
+          for (const btn of [timeButton, distanceButton]) {
+            const selected = (btn === distanceButton) === !!distanceAxis;
+            btn.classList.toggle("on", selected);
+            btn.setAttribute("aria-pressed", selected);
+          }
+        }
+        align(
+          preferDistance,
+          swap?.zoom?.map((v) => v + (swap.distance ? 0 : act.t)) ?? null,
+        );
+        swap = null;
+        timeButton.onclick = () => {
+          if (distanceAxis) {
+            align(false);
+            draw();
+          }
+        };
+        distanceButton.onclick = () => {
+          if (!distanceAxis) {
+            align(true);
+            draw();
+          }
+        };
+        $("#swapAB").onclick = () => {
+          selected = x.activityid;
+          load(false, {
+            act,
+            primary,
+            distance: !!distanceAxis,
+            zoom: zoomRange?.map((v) => v - fullRange[0]),
+          });
+        };
         $("#comparison").innerHTML =
           '<div class="compareKey"><span>A · ' +
           esc(act.activityname || act.activitytype) +
@@ -5911,6 +6076,7 @@
           note.textContent = "Could not load activities. Close and try again.";
         }
       };
+      if (swap) overlay(swap.act, swap.primary);
     }
     function bindTraining(acts, act) {
       const menu = $("#activity"),
@@ -6009,7 +6175,7 @@
         load();
       };
     }
-    async function load(reset = false) {
+    async function load(reset = false, swap = null) {
       closePicker();
       const version = ++seq;
       if (reset) cache = {};
@@ -6183,6 +6349,7 @@
         uid = 0;
         $("#view").innerHTML = selector + render(o, d, r, acts, act);
         if (isSleep) $("#nightRange").innerHTML = trendRange;
+        distanceAxis = null;
         if (comparison) zoomRange = null;
         comparison = null;
         if ($("#activity")) {
@@ -6197,7 +6364,8 @@
               draw();
             };
           bindTraining(acts, act);
-          setupCompare(act, r);
+          setupCompare(act, r, swap);
+          if (comparison) return;
         }
         initMap(r.activitygps);
         draw();
