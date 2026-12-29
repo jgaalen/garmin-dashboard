@@ -1,0 +1,36 @@
+name: Container
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: image
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test
+        run: docker build -t ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA .
+      - name: Test a fresh volume without Garmin credentials
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          docker run -d --name smoke --read-only -p 127.0.0.1:8095:8080 "$image"
+          trap 'docker logs smoke; docker rm -fv smoke' EXIT
+          curl --retry-connrefused --retry 5 -fsS http://127.0.0.1:8095/health
+          curl -fsS http://127.0.0.1:8095/api/overview | python3 -c 'import json,sys; assert json.load(sys.stdin)["activitysummary"] == []'
+      - name: Publish to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image:$GITHUB_SHA"
+          docker tag "$image:$GITHUB_SHA" "$image:latest"
+          docker push "$image:latest"

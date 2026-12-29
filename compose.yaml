@@ -1,0 +1,20 @@
+services:
+  garmin-dashboard:
+    image: ${GARMIN_IMAGE:-ghcr.io/jgaalen/garmin-dashboard:latest}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:mode=1777,size=32m
+    volumes:
+      - garmin-data:/data
+    environment:
+      GARMIN_HISTORY_DAYS: ${GARMIN_HISTORY_DAYS:-14}
+      GARMIN_POLL: ${GARMIN_POLL:-on}
+    ports:
+      - "${GARMIN_BIND:-127.0.0.1}:8095:8080"
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+volumes:
+  garmin-data:

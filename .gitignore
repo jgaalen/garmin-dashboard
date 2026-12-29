@@ -1,0 +1,13 @@
+/target
+/session
+*.token
+*.log
+._*
+.env
+
+/data/
+*.env
+*.tar*
+__pycache__/
+garmin_tokens.json
+.DS_Store
