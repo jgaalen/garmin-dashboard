@@ -180,11 +180,7 @@ impl Garmin<'_> {
                 "breathingrate",
             ),
         ] {
-            for v in list(series) {
-                if v[1].is_number() {
-                    put(b, name, ms(&v[0]), json!({(key):v[1]}))
-                }
-            }
+            samples_into(series, name, key, b);
         }
         let steps = self
             .get(&format!("{wellness}/dailySummaryChart/{user}?date={d}"))
@@ -409,6 +405,19 @@ impl Garmin<'_> {
             offset += 50;
         }
         Ok(())
+    }
+}
+fn samples_into(series: &V, name: &str, key: &str, b: &mut Batch) {
+    for v in list(series) {
+        // Garmin login puts a status before the Body Battery level.
+        let value = if name == "bodybatteryintraday" && list(v).len() > 2 {
+            &v[2]
+        } else {
+            &v[1]
+        };
+        if value.is_number() {
+            put(b, name, ms(&v[0]), json!({(key):value}))
+        }
     }
 }
 fn weights_into(data: &V, b: &mut Batch) {
@@ -769,6 +778,39 @@ mod tests {
         );
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[&(1, "a".to_string())][2], 2);
+    }
+    #[test]
+    fn body_battery_reads_level_after_status() {
+        let (name, key) = ("bodybatteryintraday", "bodybatterylevel");
+        let mut b = Batch::new();
+        // Garmin login rows are [time, status, level, version].
+        let login = json!([
+            [1000, "charging", 45, 1.0],
+            [2000, null, null, 2.0],
+            [3000, null, 0, 2.0]
+        ]);
+        samples_into(&login, name, key, &mut b);
+        // The Personal API translation supplies [time, level].
+        samples_into(&json!([[4000, 60]]), name, key, &mut b);
+        samples_into(
+            &json!([[1000, 25]]),
+            "stressintraday",
+            "stresslevel",
+            &mut b,
+        );
+        let levels: Vec<_> = b[name].iter().map(|(k, v)| (k.0, v[key].clone())).collect();
+        assert_eq!(
+            levels,
+            [
+                (1000000000, json!(45)),
+                (3000000000, json!(0)),
+                (4000000000, json!(60))
+            ]
+        );
+        assert_eq!(
+            b["stressintraday"][&(1000000000, String::new())]["stresslevel"],
+            25
+        );
     }
     #[test]
     fn sleep_merges_samples() {
