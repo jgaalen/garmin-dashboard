@@ -97,7 +97,7 @@ impl App {
                 for (i, c) in cols.iter().enumerate().skip(1) {
                     let k = c[0].as_str().unwrap();
                     let v = &fields[k];
-                    if v.is_null() {
+                    if v.is_null() || (k == "device" && device == "Garmin" && !prev[i].is_null()) {
                         continue;
                     }
                     row[i] = match c[1].as_str().unwrap() {

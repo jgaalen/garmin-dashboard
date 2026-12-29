@@ -1,3 +1,5 @@
+pub(crate) mod history;
+pub(crate) mod personal;
 use super::*;
 use chrono_tz::Europe::Amsterdam;
 use db::*;
@@ -86,6 +88,9 @@ impl Garmin<'_> {
         Ok(())
     }
     async fn get(&mut self, path: &str) -> Result<V> {
+        if self.personal() {
+            return self.personal_get(path).await;
+        }
         let url = format!("https://connectapi.garmin.com/{path}");
         for attempt in 0..2 {
             ensure!(Utc::now().timestamp() >= cooldown(), "Garmin cooldown");
@@ -99,7 +104,7 @@ impl Garmin<'_> {
                     .await?,
             )?;
             let status = r.status().as_u16();
-            if status == 401 && attempt == 0 {
+            if status == 401 && attempt == 0 && self.auth["readOnly"] != true {
                 self.refresh().await?;
                 continue;
             }
@@ -120,7 +125,7 @@ impl Garmin<'_> {
         }
         anyhow::bail!("Garmin authentication failed")
     }
-    async fn day(&mut self, d: &str, user: &str, b: &mut Batch) -> Result<()> {
+    async fn day(&mut self, d: &str, user: &str, b: &mut Batch, historical: bool) -> Result<()> {
         let midnight = ms(&json!(format!("{d}T00:00:00Z")));
         let daily = self
             .get(&format!(
@@ -128,10 +133,16 @@ impl Garmin<'_> {
             ))
             .await?;
         ensure!(daily["privacyProtected"] != true, "private profile");
-        ensure!(
-            daily.is_object() && ms(&daily["wellnessStartTimeGmt"]) > 0,
-            "daily summary pending"
-        );
+        if ms(&daily["wellnessStartTimeGmt"]) <= 0 && !self.personal() {
+            ensure!(historical, "daily summary pending");
+            let weights = self
+                .get(&format!(
+                    "weight-service/weight/range/{d}/{d}?includeAll=true"
+                ))
+                .await?;
+            weights_into(&weights, b);
+            return self.activities(d, b).await;
+        }
         let mut daily = daily;
         let mut extra = json!({});
         copy(
@@ -139,7 +150,9 @@ impl Garmin<'_> {
             &daily,
             "totalKilocalories dailyStepGoal intensityMinutesGoal userFloorsAscendedGoal lastSevenDaysAvgRestingHeartRate averageStressLevel maxStressLevel bodyBatteryMostRecentValue averageMonitoringRespirationValue",
         );
-        daily["extra"] = extra;
+        if daily.is_object() {
+            daily["extra"] = extra;
+        }
         put(b, "dailystats", ms(&daily["wellnessStartTimeGmt"]), daily);
         let wellness = "wellness-service/wellness";
         let hr = self
@@ -190,11 +203,15 @@ impl Garmin<'_> {
         for v in list(&hrv["hrvReadings"]) {
             put(b, "hrv_intraday", ms(&v["readingTimeGMT"]), v.clone())
         }
-        let sleep = self
+        let mut sleep = self
             .get(&format!(
                 "{wellness}/dailySleepData/{user}?date={d}&nonSleepBufferMinutes=60"
             ))
             .await?;
+        if self.personal() && sleep.is_object() {
+            sleep["avgOvernightHrv"] = hrv["hrvSummary"]["lastNightAvg"].clone();
+            sleep["restingHeartRate"] = hr["restingHeartRate"].clone();
+        }
         sleep_points(&sleep, b);
         for (path, name) in [
             (format!("fitnessage-service/fitnessage/{d}"), "fitnessage"),
@@ -219,18 +236,7 @@ impl Garmin<'_> {
         ] {
             let data = self.get(&path).await?;
             match name {
-                "bodycomposition" => {
-                    for day in list(&data["dailyWeightSummaries"]) {
-                        for w in list(&day["allWeightMetrics"]) {
-                            put(
-                                b,
-                                name,
-                                ms(&w["timestampGMT"]),
-                                json!({"weight":w["weight"],"sourcetype":w["sourceType"],"frequency":w["frequency"],"extra":w}),
-                            )
-                        }
-                    }
-                }
+                "bodycomposition" => weights_into(&data, b),
                 "supplement" => {
                     if !list(&data["dailyLogsReport"]).is_empty() {
                         put(
@@ -263,7 +269,9 @@ impl Garmin<'_> {
                 }
             }
         }
-        self.training(d, b).await?;
+        if !self.personal() {
+            self.training(d, b).await?;
+        }
         self.activities(d, b).await
     }
     async fn training(&mut self, d: &str, b: &mut Batch) -> Result<()> {
@@ -387,6 +395,10 @@ impl Garmin<'_> {
                 summary["activitytype"] = sport.clone();
                 summary["device_id"] = a["deviceId"].clone();
                 put(b, "activitysummary", start, summary);
+                if self.personal() {
+                    self.fit(id, &tags, start, b).await?;
+                    continue;
+                }
                 let details=self.get(&format!("activity-service/activity/{id}/details?maxChartSize=100000&maxPolylineSize=100000")).await?;
                 track(&details, &tags, start, b);
                 self.laps(id, &tags, b).await?;
@@ -397,6 +409,19 @@ impl Garmin<'_> {
             offset += 50;
         }
         Ok(())
+    }
+}
+fn weights_into(data: &V, b: &mut Batch) {
+    let name = "bodycomposition";
+    for day in list(&data["dailyWeightSummaries"]) {
+        for w in list(&day["allWeightMetrics"]) {
+            put(
+                b,
+                name,
+                ms(&w["timestampGMT"]),
+                json!({"weight":w["weight"],"sourcetype":w["sourceType"],"frequency":w["frequency"],"extra":w}),
+            )
+        }
     }
 }
 fn copy(out: &mut V, v: &V, keys: &str) {
@@ -538,7 +563,7 @@ pub async fn restore_laps(app: &App, day: &str) -> Result<()> {
     let cols = app.cols("activitysummary");
     let mut client = Garmin {
         app,
-        auth: serde_json::from_slice(&fs::read(FILE)?)?,
+        auth: personal::active()?,
     };
     for (_, row) in latest(rows, cols) {
         let field = |k| &row[ix(cols, k).unwrap()];
@@ -562,8 +587,11 @@ pub async fn restore_laps(app: &App, day: &str) -> Result<()> {
 async fn sync(app: &App) -> Result<i64> {
     let mut client = Garmin {
         app,
-        auth: serde_json::from_slice(&fs::read(FILE)?)?,
+        auth: personal::active()?,
     };
+    if client.personal() {
+        return personal::sync(&mut client).await;
+    }
     if std::path::Path::new("/data/session/request-refresh").exists() {
         client.refresh().await?;
         fs::remove_file("/data/session/request-refresh")?;
@@ -589,16 +617,20 @@ async fn sync(app: &App) -> Result<i64> {
             .with_timezone(&Amsterdam)
             .date_naive()
     };
-    let days = app.settings.borrow().history;
     let mut day = if last == 0 {
-        date(t) - chrono::Days::new(days - 1)
+        date(t)
     } else {
         date(last.min(t))
     };
     let device = dev["lastUsedDeviceName"].as_str().unwrap_or("Garmin");
     loop {
         let mut b = Batch::new();
-        let result = client.day(&day.to_string(), user, &mut b).await;
+        let result = client
+            .day(&day.to_string(), user, &mut b, last == 0 || day < date(t))
+            .await;
+        if last == 0 && result.is_ok() && b.is_empty() {
+            anyhow::bail!("daily summary pending");
+        }
         if let Err(error) = result {
             // Retain successful measurements but leave the watermark unchanged for retry.
             app.save(b, device).await?;
@@ -613,12 +645,16 @@ async fn sync(app: &App) -> Result<i64> {
                 json!({"device_name":device,"imageurl":dev["imageUrl"]}),
             )
         }
+        let activities = b.get("activitysummary").map_or(0, |rows| rows.len());
         eprintln!(
             "{} series, {} changed rows",
             b.len(),
             app.save(b, device).await?
         );
         if done {
+            if last == 0 {
+                history::initial(app, day, device, activities).await?;
+            }
             break;
         }
         day = day.succ_opt().unwrap();
@@ -641,7 +677,7 @@ pub async fn run(app: App) {
     }
     loop {
         let config = *changes.borrow_and_update();
-        if !std::path::Path::new(FILE).is_file() {
+        if !std::path::Path::new(FILE).is_file() && !personal::saved() {
             *app.status.write().await = json!({"ok":false,"login":true});
             tokio::time::sleep(std::time::Duration::from_secs(5)).await;
             continue;
@@ -656,9 +692,27 @@ pub async fn run(app: App) {
         let due = (checked + config.interval as i64 * 60000).max(cooldown().saturating_mul(1000));
         let delay = due - Utc::now().timestamp_millis();
         if delay > 0 {
+            let busy = if cooldown() <= Utc::now().timestamp() {
+                let a = app.clone();
+                match tokio::spawn(async move { history::tick(&a).await })
+                    .await
+                    .unwrap_or_else(|_| Err(anyhow::anyhow!("history worker interrupted")))
+                {
+                    Ok(active) => active,
+                    Err(_) => {
+                        eprintln!("History state unavailable");
+                        false
+                    }
+                }
+            } else {
+                false
+            };
+            let wait =
+                (due - Utc::now().timestamp_millis()).clamp(0, if busy { 2000 } else { 86400000 });
             tokio::select! {
-              _=tokio::time::sleep(std::time::Duration::from_millis(delay.min(86400000) as u64))=>{},
+              _=tokio::time::sleep(std::time::Duration::from_millis(wait as u64))=>{},
               _=changes.changed()=>{},
+              _=app.wake.notified()=>{},
             }
             continue;
         }
@@ -677,7 +731,7 @@ pub async fn run(app: App) {
         }
         let mut status = app.status.write().await;
         let watch = if let Ok(t) = r {
-            json!(t)
+            if t == 0 { V::Null } else { json!(t) }
         } else {
             status["watch"].clone()
         };
@@ -736,6 +790,7 @@ pub async fn zone_limits(app: &App, id: u64) -> Result<[u64; 5]> {
     {
         return Ok(cached);
     }
+    ensure!(!personal::saved(), "No historical zone boundaries");
     let auth: V = serde_json::from_slice(&fs::read(FILE)?)?;
     ensure!(Utc::now().timestamp() >= cooldown(), "Garmin cooldown");
     let data: V = check_limit(

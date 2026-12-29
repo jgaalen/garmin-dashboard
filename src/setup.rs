@@ -1,15 +1,12 @@
 use super::*;
 use axum::http::HeaderMap;
-use std::{
-    process::Stdio,
-    time::{Duration, Instant},
-};
-use tokio::{io::AsyncWriteExt, process::Command};
+use std::time::{Duration, Instant};
+use tokio::process::Command;
 
-const SESSION: &str = "/data/session/garmin_tokens.json";
+use crate::login::{self, Flow, SESSION, Step};
 #[derive(Default)]
 pub struct Setup {
-    pending: Option<(String, V, Instant)>,
+    pending: Option<(String, Flow, Instant)>,
     attempts: Vec<Instant>,
 }
 
@@ -26,7 +23,7 @@ impl Settings {
         if !std::path::Path::new(CONFIG).try_exists()? {
             return Ok(Self {
                 polling: true,
-                history: 14,
+                history: 0,
                 interval: 5,
             });
         }
@@ -35,7 +32,7 @@ impl Settings {
     fn parse(value: &V) -> Result<Self> {
         let history = value["history"]
             .as_u64()
-            .filter(|n| (1..=3650).contains(n))
+            .filter(|n| *n <= 36500)
             .context("invalid history")?;
         let polling = value["polling"].as_bool().context("missing polling")?;
         let interval = match value.get("interval") {
@@ -81,8 +78,18 @@ pub async fn connection(
     };
     let settings = *app.settings.borrow();
     let protected = app.access.lock().await.enabled();
+    let personal = garmin::personal::saved();
+    let mobile = std::path::Path::new(SESSION).is_file();
+    let expires = if personal {
+        garmin::personal::active()
+            .ok()
+            .and_then(|v| v["expires"].as_str().map(str::to_owned))
+    } else {
+        None
+    };
+    let progress = garmin::history::report(&app).await;
     Json(
-        json!({"protected":protected,"interval":settings.interval,"connected":std::path::Path::new(SESSION).is_file(),
+        json!({"progress":progress,"protected":protected,"interval":settings.interval,"connected":mobile||personal,"personal":personal,"mobile":mobile,"expires":expires,
         "polling":settings.polling,"history":settings.history,"storageBytes":bytes,
         "imported":std::path::Path::new("/data/session/checkpoint").exists(),
         "status":app.status.read().await.clone()}),
@@ -115,22 +122,6 @@ pub async fn configure(
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn helper(input: V) -> Result<V> {
-    let mut child = Command::new("python")
-        .args(["/app/login.py", "--web"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .kill_on_drop(true)
-        .spawn()?;
-    let mut stdin = child.stdin.take().context("missing input")?;
-    stdin.write_all(&serde_json::to_vec(&input)?).await?;
-    drop(stdin);
-    let output = child.wait_with_output().await?;
-    ensure!(output.status.success(), "login failed");
-    Ok(serde_json::from_slice(&output.stdout)?)
-}
-
 pub async fn connect(
     State(app): State<App>,
     headers: HeaderMap,
@@ -138,66 +129,82 @@ pub async fn connect(
 ) -> Result<Json<V>, StatusCode> {
     same_origin(&headers)?;
     let mut setup = app.setup.try_lock().map_err(|_| StatusCode::CONFLICT)?;
-    if std::path::Path::new(SESSION).exists() {
-        return Err(StatusCode::CONFLICT);
-    }
+
     setup
         .attempts
         .retain(|t| t.elapsed() < Duration::from_secs(300));
     if setup.attempts.len() >= 8 {
         return Err(StatusCode::TOO_MANY_REQUESTS);
     }
-    let input = if let Some(code) = body["code"].as_str() {
-        let Some((id, state, started)) = &setup.pending else {
-            return Err(StatusCode::GONE);
-        };
-        if started.elapsed() > Duration::from_secs(300)
-            || body["challenge"].as_str() != Some(id.as_str())
-        {
-            return Err(StatusCode::GONE);
-        }
-        json!({"code":code,"state":state})
-    } else {
-        let email = body["email"]
-            .as_str()
-            .filter(|s| s.contains('@'))
-            .ok_or(StatusCode::BAD_REQUEST)?;
-        let password = body["password"]
-            .as_str()
-            .filter(|s| !s.is_empty())
-            .ok_or(StatusCode::BAD_REQUEST)?;
-        setup.pending = None;
-        json!({"email":email,"password":password})
-    };
-    setup.attempts.push(Instant::now());
-    let result = tokio::time::timeout(Duration::from_secs(80), helper(input))
+    if body.get("apiKey").is_some() || body.get("action").is_some() {
+        setup.attempts.push(Instant::now());
+        let result = tokio::time::timeout(
+            Duration::from_secs(180),
+            garmin::personal::action(&app, &body),
+        )
         .await
-        .map_err(|_| StatusCode::GATEWAY_TIMEOUT)?
-        .map_err(|_| StatusCode::BAD_GATEWAY)?;
-    if let Some(id) = result["challenge"].as_str() {
-        setup.pending = Some((id.to_string(), result["state"].clone(), Instant::now()));
-        let app = app.clone();
-        tokio::spawn(async move {
-            tokio::time::sleep(Duration::from_secs(301)).await;
-            let mut s = app.setup.lock().await;
-            if s.pending
-                .as_ref()
-                .is_some_and(|(_, _, t)| t.elapsed() >= Duration::from_secs(300))
+        .map_err(|_| StatusCode::GATEWAY_TIMEOUT)?;
+        if result.is_ok() {
+            setup.pending = None;
+        }
+        return result;
+    }
+    if std::path::Path::new(SESSION).exists() || garmin::personal::saved() {
+        return Err(StatusCode::CONFLICT);
+    }
+    let login = async {
+        if let Some(code) = body["code"].as_str() {
+            let Some((id, state, started)) = &setup.pending else {
+                return Err(StatusCode::GONE);
+            };
+            if started.elapsed() > Duration::from_secs(300)
+                || body["challenge"].as_str() != Some(id.as_str())
             {
-                s.pending = None;
+                return Err(StatusCode::GONE);
             }
-        });
-        return Ok(Json(json!({"challenge":id})));
+            let flow = state.clone();
+            setup.attempts.push(Instant::now());
+            flow.verify(code).await
+        } else {
+            let email = body["email"]
+                .as_str()
+                .filter(|s| s.contains('@'))
+                .ok_or(StatusCode::BAD_REQUEST)?;
+            let password = body["password"]
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .ok_or(StatusCode::BAD_REQUEST)?;
+            setup.pending = None;
+            setup.attempts.push(Instant::now());
+            Flow::new()?.begin(email, password).await
+        }
+    };
+    let result = tokio::time::timeout(Duration::from_secs(80), login)
+        .await
+        .map_err(|_| StatusCode::GATEWAY_TIMEOUT)??;
+    match result {
+        Step::Code(flow) => {
+            let id = login::nonce()?;
+            setup.pending = Some((id.clone(), flow, Instant::now()));
+            let app = app.clone();
+            tokio::spawn(async move {
+                tokio::time::sleep(Duration::from_secs(301)).await;
+                let mut s = app.setup.lock().await;
+                if s.pending
+                    .as_ref()
+                    .is_some_and(|(_, _, t)| t.elapsed() >= Duration::from_secs(300))
+                {
+                    s.pending = None;
+                }
+            });
+            Ok(Json(json!({"challenge":id})))
+        }
+        Step::Tokens(value) => {
+            login::save(&value)?;
+            setup.pending = None;
+            Ok(Json(json!({"connected":true})))
+        }
     }
-    if result["ok"] == true {
-        setup.pending = None;
-        return Ok(Json(json!({"connected":true})));
-    }
-    Err(if result["limited"] == true {
-        StatusCode::TOO_MANY_REQUESTS
-    } else {
-        StatusCode::UNAUTHORIZED
-    })
 }
 
 pub fn same_origin(headers: &HeaderMap) -> Result<(), StatusCode> {

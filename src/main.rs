@@ -13,9 +13,12 @@ use tokio::sync::RwLock;
 mod access;
 mod db;
 mod garmin;
+mod login;
 mod setup;
 #[derive(Clone)]
 struct App {
+    history: Arc<tokio::sync::Mutex<Option<garmin::history::Job>>>,
+    wake: Arc<tokio::sync::Notify>,
     access: Arc<tokio::sync::Mutex<access::Access>>,
     http: reqwest::Client,
     db: Arc<breaktest_db::Database>,
@@ -63,7 +66,7 @@ async fn api(
     let start = num("start", end - 86400000).max(0);
     let limit = match group.as_str() {
         "activities" => 100_000,
-        "overview" => 3660,
+        "overview" => 36502,
         "day" => 3,
         _ => 1,
     };
@@ -178,11 +181,30 @@ async fn api(
 }
 #[tokio::main(worker_threads = 2)]
 async fn main() -> Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("login") {
+        return login::cli().await;
+    }
+    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
+        let response = reqwest::Client::builder()
+            .no_proxy()
+            .timeout(std::time::Duration::from_secs(3))
+            .build()?
+            .get("http://127.0.0.1:8080/health")
+            .send()
+            .await?;
+        ensure!(
+            response.status().is_success() && response.text().await? == "ok",
+            "dashboard unavailable"
+        );
+        return Ok(());
+    }
     let root = std::path::Path::new("/data/db");
     fs::create_dir_all("/data/session")?;
     let db =
         breaktest_db::Database::open(root, String::new(), false).map_err(anyhow::Error::msg)?;
     let app = App {
+        history: Arc::new(tokio::sync::Mutex::new(garmin::history::load()?)),
+        wake: Default::default(),
         http: reqwest::Client::builder()
             .user_agent("GarminDashboard/0.1")
             .timeout(std::time::Duration::from_secs(40))
@@ -234,6 +256,11 @@ async fn main() -> Result<()> {
                 .post(setup::connect)
                 .put(setup::configure)
                 .layer(axum::extract::DefaultBodyLimit::max(4096)),
+        )
+        .route(
+            "/history",
+            axum::routing::post(garmin::history::command)
+                .layer(axum::extract::DefaultBodyLimit::max(1024)),
         )
         .route("/api/{group}", get(api))
         .route_layer(axum::middleware::from_fn_with_state(

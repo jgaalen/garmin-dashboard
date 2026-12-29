@@ -5,14 +5,18 @@ edition = "2024"
 publish = false
 
 [dependencies]
-breaktest-db = { version = "=0.5.3", default-features = false, features = ["generic"] }
+breaktest-db = { version = "=0.6.0", default-features = false, features = ["generic"] }
 anyhow="1"
+fitparser = "0.12"
+zip = { version = "6", default-features = false, features = ["deflate"] }
 ring="0.17"
+rpassword="7"
 httpdate="1"
 axum="0.8"
-chrono="0.4"
+chrono={version="0.4",features=["serde"]}
+serde={version="1",features=["derive"]}
 chrono-tz="0.10"
-reqwest={version="0.12",default-features=false,features=["json","rustls-tls","gzip"]}
+reqwest={version="0.12",default-features=false,features=["json","rustls-tls","gzip","cookies"]}
 serde_json="1"
 tokio={version="1",features=["full"]}
 tower-http={version="0.6",features=["compression-gzip"]}

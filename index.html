@@ -1204,13 +1204,86 @@
       box-shadow: 0 12px 34px #0004;
       overflow: hidden;
     }
+    .trainingFilters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42%;
+      gap: 8px;
+      padding: 8px;
+      background: var(--surface);
+      align-items: center;
+    }
+    .trainingFilters select,
     .workouts input {
-      padding: 13px 16px;
+      min-width: 0;
       width: 100%;
+      height: 40px;
+      padding: 0 10px;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--fg) 28%, var(--card));
+      border-radius: 7px;
+      outline-offset: 1px;
+    }
+    .workouts input {
       font-size: 16px;
       cursor: text;
-      background: var(--surface);
-      outline-offset: -2px;
+    }
+    .workouts input::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+    .trainingFilters select {
+      font-size: 14px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+    }
+    .trainingFilters select:hover,
+    .trainingFilters select:has(option:not([value=""]):checked) {
+      border-color: var(--accent);
+      background: var(--subtle);
+    }
+    .trainingFilters option {
+      background: var(--card);
+      color: var(--fg);
+    }
+    @supports (appearance: base-select) {
+      .trainingFilters select,
+      .trainingFilters select::picker(select) {
+        appearance: base-select;
+      }
+      .trainingFilters select {
+        align-items: center;
+      }
+      .trainingFilters select::picker-icon {
+        color: var(--accent);
+      }
+      .trainingFilters select::picker(select) {
+        margin-block: 4px;
+        padding: 4px;
+        max-height: min(45vh, 360px);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--card);
+        color: var(--fg);
+        box-shadow: 0 8px 24px #0004;
+      }
+      .trainingFilters option {
+        padding: 9px 10px;
+        border-radius: 5px;
+        font:
+          500 14px/1.3 system-ui,
+          sans-serif;
+        cursor: pointer;
+      }
+      .trainingFilters option:checked {
+        color: var(--accent);
+        background: var(--subtle);
+      }
+      .trainingFilters option:hover,
+      .trainingFilters option:focus-visible {
+        color: var(--ink);
+        background: var(--accent);
+      }
     }
     .choices {
       max-height: min(350px, 43vh);
@@ -1339,6 +1412,70 @@
     }
     .graphTip span {
       display: block;
+    }
+    .kpi:has(.pairStats) {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 14px;
+    }
+    .kpi:has(.pairStats) > :is(.big, p, .spark) {
+      display: none;
+    }
+    .pairStats {
+      margin-top: auto;
+      padding-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pairStats > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px;
+      padding: 3px 0;
+    }
+    .pairStats b {
+      font-style: italic;
+      letter-spacing: -0.04em;
+      font-size: clamp(20px, 2vw, 29px);
+      font-weight: 750;
+    }
+    .pairStats small {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+    .pairStats strong {
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .pairStats div:nth-child(2) strong {
+      color: var(--distance);
+    }
+    .pairStats > div:last-child {
+      border-top: 1px solid var(--line);
+      margin-top: 7px;
+      padding: 9px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    @media (max-width: 900px) {
+      .pairStats b {
+        font-size: 18px;
+      }
+      .pairStats small,
+      .pairStats > div:last-child {
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 365px) {
+      .kpi:has(.pairStats) {
+        padding: 10px;
+      }
+      .pairStats b {
+        font-size: 16px;
+      }
     }
     #compareAxis {
       width: fit-content;
@@ -1572,6 +1709,67 @@
       color: var(--fg);
       box-shadow: 0 12px 48px #0005;
     }
+    #connectBox a {
+      color: var(--accent);
+    }
+    #connectBox:has(#keyTools:not([hidden])) {
+      width: min(540px, 94vw);
+    }
+    #keyTools {
+      margin-top: 16px;
+    }
+    #keyTools summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    #keyTools p,
+    #apiSetup p {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    #keyTools .chip {
+      margin-top: 14px;
+      padding: 10px;
+    }
+    #keyReport {
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    #keyReport .counts {
+      display: grid;
+      grid-template-columns: 1fr 64px 64px;
+      text-align: right;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
+    #keyReport .counts strong {
+      text-align: left;
+    }
+    #keyReport small {
+      display: block;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #keyReport small.missing {
+      color: var(--accent);
+    }
+    .apiLimits {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      background: var(--subtle);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .apiLimits strong { color: var(--accent); }
+    .apiLimits ul { margin: 6px 0; padding-left: 17px; }
     #connectBox::backdrop {
       background: #08090bc9;
       backdrop-filter: blur(5px);
@@ -1732,7 +1930,7 @@
     #preferences {
       margin: auto;
       padding: 0;
-      width: min(510px, 96vw);
+      width: min(560px, 96vw);
       max-height: 92dvh;
       background: var(--card);
       color: var(--fg);
@@ -1745,7 +1943,127 @@
       backdrop-filter: blur(4px);
     }
     #preferences form {
-      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      max-height: 90dvh;
+      padding: 18px 22px 14px;
+    }
+    #preferences .configTabs {
+      display: flex;
+      flex: none;
+      gap: 4px;
+      padding-top: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    #preferences .configTabs button {
+      font-weight: 600;
+      justify-content: center;
+      flex: 1;
+      padding: 10px 0;
+      color: var(--muted);
+      font-size: 14px;
+      border-bottom: 3px solid transparent;
+    }
+    #preferences .configTabs button:hover {
+      color: var(--fg);
+    }
+    #preferences .configTabs button[aria-selected="true"] {
+      color: var(--accent);
+      border-bottom-color: currentColor;
+    }
+    #preferences .configBody {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      min-height: 0;
+      height: min(365px, 55dvh);
+      padding: 0 4px 8px;
+      scrollbar-width: thin;
+    }
+    #preferences .configBody h3 {
+      margin: 19px 0 10px;
+    }
+    #preferences .configBody label {
+      padding: 7px 0;
+    }
+    #preferences .configBody input[type="checkbox"] {
+      width: 34px;
+      height: 20px;
+      appearance: none;
+      border: 0;
+      margin: 0;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      background: var(--line);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    #preferences .configBody input[type="checkbox"]::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--fg);
+    }
+    #preferences .configBody input[type="checkbox"]:checked {
+      justify-content: flex-end;
+      background: var(--accent);
+    }
+    #preferences .configBody input[type="checkbox"]:checked::before {
+      background: var(--ink);
+    }
+    #preferences #configScope {
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+    #preferences .actions {
+      flex: none;
+    }
+    #preferences .save {
+      margin-left: auto;
+    }
+    #preferences #accessError,
+    #preferences #keyWarning {
+      color: var(--accent);
+    }
+    @media (max-width: 500px) {
+      #preferences form {
+        padding: 10px 12px;
+      }
+      #preferences .configTabs {
+        padding-top: 6px;
+        gap: 0;
+      }
+      #preferences .configTabs button {
+        font-size: 12px;
+      }
+      #preferences .configBody label {
+        font-size: 13px;
+        grid-template-columns: 1fr minmax(0, 51%);
+      }
+      #preferences .configBody {
+        height: min(380px, 55dvh);
+      }
+    }
+    @media (max-height: 500px) {
+      #preferences form {
+        padding: 4px 12px;
+      }
+      #preferences .configTabs {
+        padding-top: 0;
+      }
+      #preferences #configScope {
+        display: none;
+      }
+      #preferences .row.actions {
+        padding: 4px 0;
+        margin-top: 0;
+      }
+    }
+    #preferences .configTabs button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -3px;
     }
     #preferences h2 {
       margin: 0;
@@ -1887,6 +2205,31 @@
     #preferences #historyDays:disabled {
       opacity: 0.6;
     }
+    .sleepStats {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .sleepStats .kpi {
+      grid-column: span 1;
+    }
+    @media (max-width: 1100px) {
+      .sleepStats {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .sleepStats .kpi {
+        grid-column: span 2;
+      }
+      .sleepStats .kpi:nth-child(n + 4) {
+        grid-column: span 3;
+      }
+    }
+    @media (max-width: 650px) {
+      .sleepStats .kpi {
+        grid-column: span 3;
+      }
+      .sleepStats .kpi:first-child {
+        grid-column: span 6;
+      }
+    }
     #sleepTrends .plot {
       touch-action: pan-y;
     }
@@ -1995,6 +2338,71 @@
         margin-left: auto;
       }
     }
+    #connectBox select,
+    .importProgress {
+      width: 100%;
+      border-radius: 8px;
+      color: var(--fg);
+      background: var(--surface);
+      padding: 10px;
+      border: 1px solid var(--line);
+      font: inherit;
+    }
+    #connectBox select {
+      margin-top: 5px;
+    }
+    .importProgress {
+      margin: 10px 0;
+      padding: 13px;
+      font-size: 13px;
+    }
+    .importProgress progress {
+      width: 100%;
+      height: 8px;
+      display: block;
+      margin: 10px 0;
+      accent-color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .importProgress progress::-webkit-progress-bar {
+      background: var(--line);
+    }
+    .importProgress progress[value]::-webkit-progress-value {
+      background: var(--accent);
+    }
+    .importProgress progress:not([value]) {
+      background: var(--subtle);
+    }
+    .importProgress .row {
+      gap: 6px;
+    }
+    .importProgress .row strong {
+      color: var(--accent);
+    }
+    .importProgress .importDetail {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .importProgress .chip,
+    #startImport {
+      margin: 8px 0 0;
+      padding: 7px 10px;
+    }
+    #importError,
+    .importProblem {
+      color: var(--accent);
+    }
+    #connectBox {
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+    #connectBox [hidden],
+    #preferences [hidden] {
+      display: none !important;
+    }
   </style>
   <header>
     <div class="wrap">
@@ -2049,34 +2457,115 @@
     </div>
     <h2 id="connectTitle">Connect your watch</h2>
     <p id="connectText"></p>
+    <div id="wizardProgress" class="importProgress" hidden></div>
     <div id="connectFacts"></div>
+    <template id="keyLimitations">
+      <aside class="apiLimits" role="note">
+        <strong>Personal API syncs fewer metrics</strong>
+        <div>Use Garmin login for these details</div>
+        <ul>
+          <li>Training readiness, load, status and race predictions</li>
+          <li>Sleep stage timeline</li>
+          <li>Intraday steps, stress and respiration</li>
+          <li>Historical heart rate zone limits and watch upload time</li>
+        </ul>
+        Routes and laps depend on Garmin providing the original FIT file.
+      </aside>
+    </template>
+    <details id="keyTools" hidden>
+      <summary>Compare sync methods</summary>
+      <p id="methodHint"></p>
+      <p>
+        <a
+          href="https://connect.garmin.com/app/settings/personalApiToken"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Create a Personal API key ↗</a
+        >
+      </p>
+      <p id="keyHttp" hidden>
+        Use HTTPS or localhost to keep your key private.
+      </p>
+      <label
+        >Personal API key<input
+          id="otherKey"
+          type="password"
+          maxlength="2048"
+          autocomplete="off"
+      /></label>
+      <div id="compareFields">
+        <label>Comparison date<input type="date" id="compareDate" /></label>
+        <button type="button" class="primary" id="checkCoverage">
+          Compare data
+        </button>
+      </div>
+      <div id="keyReport" role="status"></div>
+      <details id="changeMethod" style="margin-top: 20px">
+        <summary>Change sync method</summary>
+        <label
+          >Key expiry (optional)<input type="date" id="otherExpiry"
+        /></label>
+        <button type="button" class="chip" id="usePersonal">
+          Switch to Personal API
+        </button>
+        <button type="button" class="chip" id="useMobile">
+          Remove key and resume Garmin login
+        </button>
+      </details>
+    </details>
     <form id="connectForm" method="dialog" hidden>
       <div id="credentials">
         <label
-          >Initial history (days)<input
-            id="firstDays"
-            type="number"
-            min="1"
-            max="3650"
-            value="14"
-            required
-        /></label>
-        <label
-          >Email<input
-            id="loginEmail"
-            type="email"
-            autocomplete="username"
-            required
-            maxlength="254"
-        /></label>
-        <label
-          >Password<input
-            id="loginPassword"
-            type="password"
-            autocomplete="current-password"
-            required
-            maxlength="512"
-        /></label>
+          >Sync method<select id="loginMethod">
+            <option value="login" selected>Garmin login</option>
+            <option value="key">Personal API key</option>
+          </select></label
+        >
+        <div id="setupLimits" hidden aria-live="polite"></div>
+        <div id="firstRange"></div>
+        <p>
+          Newest data first. You can close the dashboard while older days
+          import.
+        </p>
+        <div id="apiSetup" hidden>
+          <p>
+            <a
+              href="https://connect.garmin.com/app/settings/personalApiToken"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Create a Personal API key ↗</a
+            >
+          </p>
+          <label
+            >Personal API key<input
+              id="personalKey"
+              type="password"
+              autocomplete="off"
+              required
+              maxlength="2048"
+          /></label>
+          <label
+            >Key expiry (optional)<input id="keyExpiry" type="date"
+          /></label>
+        </div>
+        <div id="mobileSetup">
+          <label
+            >Email<input
+              id="loginEmail"
+              type="email"
+              autocomplete="username"
+              required
+              maxlength="254"
+          /></label>
+          <label
+            >Password<input
+              id="loginPassword"
+              type="password"
+              autocomplete="current-password"
+              required
+              maxlength="512"
+          /></label>
+        </div>
       </div>
       <label id="verifyLabel" hidden
         >Verification code<input
@@ -2105,131 +2594,230 @@
           ✕
         </button>
       </div>
-      <button type="button" id="manage">Garmin Connect <span></span></button>
-      <label>Poll Garmin Connect<input type="checkbox" id="poll" /></label>
-      <label
-        >Poll interval (minutes)<input
-          id="interval"
-          type="number"
-          min="5"
-          max="1440"
-          step="1"
-          required
-      /></label>
-      <p>5–1,440 minutes. Garmin rate limits may delay checks.</p>
-      <label
-        >Initial history (days)<input
-          id="historyDays"
-          type="number"
-          min="1"
-          max="3650"
-          required
-      /></label>
-      <p id="serverNote">Sync settings apply to the whole container.</p>
-      <h3>Dashboard access</h3>
-      <label
-        >Require a key<input id="protect" type="checkbox" disabled
-      /></label>
-      <div id="keyFields" hidden>
-        <label
-          ><span id="keyLabel">New dashboard key</span
-          ><input
-            id="dashKey"
-            type="password"
-            maxlength="256"
-            autocomplete="new-password"
-        /></label>
-        <label id="repeatLabel"
-          >Repeat key<input
-            id="repeatKey"
-            type="password"
-            maxlength="256"
-            autocomplete="new-password"
-        /></label>
-        <p id="accessNote"></p>
+      <div class="configTabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" id="tabSync" aria-controls="panelSync">
+          Sync</button
+        ><button
+          type="button"
+          role="tab"
+          id="tabDisplay"
+          aria-controls="panelDisplay"
+        >
+          Display</button
+        ><button
+          type="button"
+          role="tab"
+          id="tabCharts"
+          aria-controls="panelCharts"
+        >
+          Charts</button
+        ><button
+          type="button"
+          role="tab"
+          id="tabMaps"
+          aria-controls="panelMaps"
+        >
+          Maps</button
+        ><button
+          type="button"
+          role="tab"
+          id="tabAccess"
+          aria-controls="panelAccess"
+        >
+          Access
+        </button>
       </div>
-      <button id="lockNow" class="chip" type="button" hidden>
-        Lock this browser
-      </button>
-      <p id="accessError" role="alert"></p>
-      <h3>Display</h3>
-      <label
-        >Units<select name="units">
-          <option value="metric">Metric</option>
-          <option value="imperial">Imperial</option>
-        </select></label
-      >
-      <label>Time zone<select name="zone"></select></label>
-      <label
-        >Date format<select name="dates">
-          <option value="en-GB">29 Dec 2026</option>
-          <option value="en-US">Dec 29, 2026</option>
-          <option value="numeric">29/12/2026</option>
-          <option value="iso">2026-12-29</option>
-        </select></label
-      >
-      <label
-        >Clock<select name="clock">
-          <option value="24">24 hours</option>
-          <option value="12">12 hours</option>
-        </select></label
-      >
-      <label
-        >Number format<select name="numbers">
-          <option value="en-GB">1,234.5</option>
-          <option value="nl-NL">1.234,5</option>
-          <option value="fr-FR">1 234,5</option>
-        </select></label
-      >
-      <label
-        >Default range<select name="range">
-          <option value="7">7 days</option>
-          <option value="30">30 days</option>
-          <option value="90">90 days</option>
-          <option value="365">1 year</option>
-          <option value="730">2 years</option>
-          <option value="3650">All</option>
-        </select></label
-      >
-      <h3>Charts</h3>
-      <label
-        >Vertical scale<select name="scale">
-          <option value="100">Full range</option>
-          <option value="99">Middle 99%</option>
-          <option value="95">Middle 95%</option>
-          <option value="90">Middle 90%</option>
-        </select></label
-      >
-      <label
-        >Apply to<select name="scope">
-          <option value="activity">Activity lines</option>
-          <option value="all">All line charts</option>
-        </select></label
-      >
-      <p>
-        Middle 95% uses the 2.5th and 97.5th percentiles. The chart badge
-        restores the full scale. Tooltips and statistics keep every sample.
-      </p>
-      <label
-        >Default display<select name="speed">
-          <option value="pace">Pace</option>
-          <option value="speed">Speed</option>
-        </select></label
-      >
-      <label>Average lines<input type="checkbox" name="means" /></label>
-      <label>Heart rate bands<input type="checkbox" name="zones" /></label>
-      <label
-        >Default map<select name="mapStyle">
-          <option value="street">Street</option>
-          <option value="satellite">Satellite</option>
-        </select></label
-      ><label
-        >Color route by pace<input type="checkbox" name="gradient" /></label
-      ><label>Show maps<input type="checkbox" name="maps" /></label>
-      <p>Preferences are saved in this browser.</p>
+      <div class="configBody">
+        <section
+          id="panelSync"
+          role="tabpanel"
+          aria-labelledby="tabSync"
+          hidden
+        >
+          <h3>Garmin sync</h3>
+          <button type="button" id="manage">
+            Garmin Connect <span></span>
+          </button>
+          <div class="importProgress" id="syncProgress" hidden></div>
+          <label>Poll Garmin Connect<input type="checkbox" id="poll" /></label>
+          <label
+            >Poll interval (minutes)<input
+              id="interval"
+              type="number"
+              min="5"
+              max="1440"
+              step="1"
+              required
+          /></label>
+          <p>5–1,440 minutes. Garmin rate limits may delay checks.</p>
+          <p id="serverNote" role="status"></p>
+          <h3>History</h3>
+          <div id="moreHistory" hidden>
+            <div id="historyRange"></div>
+            <button type="button" class="chip" id="startImport" hidden>
+              Import more history
+            </button>
+            <p id="historyHelp"></p>
+          </div>
+          <p id="importError" role="alert"></p>
+        </section>
+        <section
+          id="panelDisplay"
+          role="tabpanel"
+          aria-labelledby="tabDisplay"
+          hidden
+        >
+          <h3>Units and formatting</h3>
+          <label
+            >Units<select name="units">
+              <option value="metric">Metric</option>
+              <option value="imperial">Imperial</option>
+            </select></label
+          >
+          <label>Time zone<select name="zone"></select></label>
+          <label
+            >Date format<select name="dates">
+              <option value="en-GB">29 Dec 2026</option>
+              <option value="en-US">Dec 29, 2026</option>
+              <option value="numeric">29/12/2026</option>
+              <option value="iso">2026-12-29</option>
+            </select></label
+          >
+          <label
+            >Clock<select name="clock">
+              <option value="24">24 hours</option>
+              <option value="12">12 hours</option>
+            </select></label
+          >
+          <label
+            >Number format<select name="numbers">
+              <option value="en-GB">1,234.5</option>
+              <option value="nl-NL">1.234,5</option>
+              <option value="fr-FR">1 234,5</option>
+            </select></label
+          >
+          <label
+            >Default range<select name="range">
+              <option value="7">7 days</option>
+              <option value="30">30 days</option>
+              <option value="90">90 days</option>
+              <option value="365">1 year</option>
+              <option value="730">2 years</option>
+              <option value="3650">All</option>
+            </select></label
+          >
+          <label
+            >Default Trends range<select name="trendRange">
+              <option value="7">7 days</option>
+              <option value="30">30 days</option>
+              <option value="90">90 days</option>
+              <option value="365">1 year</option>
+              <option value="730">2 years</option>
+              <option value="3650">All</option>
+            </select></label
+          >
+        </section>
+        <section
+          id="panelCharts"
+          role="tabpanel"
+          aria-labelledby="tabCharts"
+          hidden
+        >
+          <h3>Chart scale</h3>
+          <label
+            >Vertical scale<select name="scale">
+              <option value="100">Full range</option>
+              <option value="99">Middle 99%</option>
+              <option value="95">Middle 95%</option>
+              <option value="90">Middle 90%</option>
+            </select></label
+          >
+          <label
+            >Apply to<select name="scope">
+              <option value="activity">Activity lines</option>
+              <option value="all">All line charts</option>
+            </select></label
+          >
+          <p>
+            Middle 95% uses the 2.5th and 97.5th percentiles. The chart badge
+            restores the full scale. Tooltips and statistics keep every sample.
+          </p>
+          <h3>Activity graphs</h3>
+          <label
+            >Default display<select name="speed">
+              <option value="pace">Pace</option>
+              <option value="speed">Speed</option>
+            </select></label
+          >
+          <label>Average lines<input type="checkbox" name="means" /></label>
+          <label>Heart rate bands<input type="checkbox" name="zones" /></label>
+        </section>
+        <section
+          id="panelMaps"
+          role="tabpanel"
+          aria-labelledby="tabMaps"
+          hidden
+        >
+          <h3>Activity routes</h3>
+          <label
+            >Default map<select name="mapStyle">
+              <option value="street">Street</option>
+              <option value="satellite">Satellite</option>
+            </select></label
+          ><label
+            >Color route by pace<input type="checkbox" name="gradient" /></label
+          ><label>Show maps<input type="checkbox" name="maps" /></label>
+          <p>
+            Street and satellite maps load imagery from external providers. Turn
+            maps off to show the GPS track alone.
+          </p>
+        </section>
+        <section
+          id="panelAccess"
+          role="tabpanel"
+          aria-labelledby="tabAccess"
+          hidden
+        >
+          <h3>Dashboard access</h3>
+          <p>
+            A key protects the dashboard and its API for everyone using this
+            server.
+          </p>
+          <label
+            >Require a key<input id="protect" type="checkbox" disabled
+          /></label>
+          <div id="keyFields" hidden>
+            <label
+              ><span id="keyLabel">New dashboard key</span
+              ><input
+                id="dashKey"
+                type="password"
+                maxlength="256"
+                autocomplete="new-password"
+            /></label>
+            <label id="repeatLabel"
+              >Repeat key<input
+                id="repeatKey"
+                type="password"
+                maxlength="256"
+                autocomplete="new-password"
+            /></label>
+            <p id="keyWarning" role="status" hidden>
+              Short key. We recommend 12 or more characters, but you can save
+              this key.
+            </p>
+            <p id="accessNote"></p>
+          </div>
+          <button id="lockNow" class="chip" type="button" hidden>
+            Lock this browser
+          </button>
+          <p id="accessError" role="alert"></p>
+        </section>
+      </div>
+      <p id="configScope"></p>
       <div class="row actions">
-        <button type="button" id="defaults">Restore defaults</button
-        ><button class="save">Save settings</button>
+        <button type="button" id="defaults">Reset tab</button
+        ><button class="save">Save changes</button>
       </div>
     </form>
   </dialog>
@@ -2301,6 +2889,7 @@
       clock: "24",
       numbers: "en-GB",
       range: "30",
+      trendRange: "365",
       scale: "95",
       scope: "activity",
       speed: "pace",
@@ -2349,6 +2938,185 @@
       });
       if (!result.ok) throw Error("Unable to save sync settings");
     }
+    function historyPicker(prefix) {
+      const field = $("#" + prefix + "Range");
+      field.innerHTML = `<label><span>Initial history</span><select id="${prefix}Preset">
+        <option value="0">All data</option><option value="30">30 days</option><option value="90">90 days</option>
+        <option value="365">1 year</option><option value="730">2 years</option><option value="custom">Custom</option>
+      </select></label><label hidden>Days<input id="${prefix}Days" type="number" min="1" max="36500" step="1" value="180" required disabled></label>`;
+      const select = field.querySelector("select"),
+        input = field.querySelector("input");
+      select.onchange = () => {
+        input.disabled = input.parentElement.hidden = select.value !== "custom";
+      };
+      return {
+        init(days, later = false) {
+          field.querySelector("span").textContent = later
+            ? "Import range"
+            : "Initial history";
+          select.value = [0, 30, 90, 365, 730].includes(days)
+            ? String(days)
+            : "custom";
+          input.value = select.value === "custom" ? days : 180;
+          select.onchange();
+        },
+        value: () => (select.value === "custom" ? +input.value : +select.value),
+        valid: () => input.disabled || input.reportValidity(),
+      };
+    }
+    const firstRange = historyPicker("first"),
+      historyRange = historyPicker("history");
+    let lastProgress = null,
+      watchingHistory = false,
+      historyTimer,
+      readingProgress = false;
+    const historyActive = (i) =>
+      i.connected &&
+      (!i.imported || (i.progress && i.progress.phase !== "complete"));
+    function showProgress(el, info) {
+      const job = info.progress;
+      el.hidden = !info.connected || (!job && info.imported);
+      if (el.hidden) return;
+      const complete = job?.phase === "complete",
+        discovering = job?.phase === "discovering",
+        paused = !info.polling || job?.paused,
+        retry = job?.retry > Date.now(),
+        percent = complete
+          ? 100
+          : job?.total && !discovering
+            ? Math.min(99, Math.floor((job.processed / job.total) * 100))
+            : null;
+      const heading = complete
+        ? "History imported"
+        : !info.polling
+          ? "Polling paused"
+          : job?.paused
+            ? "Import paused"
+            : retry
+              ? "Waiting to retry"
+              : discovering
+                ? "Finding available dates"
+                : job
+                  ? "Importing history"
+                  : info.status?.ok === false && !info.status.login
+                    ? "Waiting for Garmin"
+                    : "Importing latest day";
+      const details = [];
+      if (job) {
+        details.push(
+          (discovering
+            ? fmt(job.total) + " days found"
+            : fmt(job.processed) + " of " + fmt(job.total) + " days") +
+            " · " +
+            fmt(job.activities) +
+            " activities",
+        );
+        if (job.current)
+          details.push(
+            (discovering ? "Checking through " : "Import date · ") +
+              date(
+                Date.parse(job.current + "T12:00:00Z"),
+                { day: "numeric", month: "short", year: "numeric" },
+                "UTC",
+              ),
+          );
+        if (retry) details.push("Retry after " + clock(job.retry));
+        else if (!paused && !complete && job.eta != null) {
+          const minutes = Math.ceil(job.eta / 60);
+          details.push(
+            "About " +
+              (minutes < 60
+                ? Math.max(1, minutes) + " min"
+                : Math.floor(minutes / 60) + " h " + (minutes % 60) + " min") +
+              " left",
+          );
+        }
+      }
+      if (!info.polling && !complete)
+        details.push("Enable polling in Config to continue.");
+      if (!el.querySelector("progress"))
+        el.innerHTML =
+          '<div class="row"><b></b><strong></strong></div><progress max="100" aria-label="History progress"></progress><div class="importDetail"></div><button type="button" class="chip" hidden></button><div class="importProblem" role="alert"></div>';
+      el.querySelector("b").textContent = heading;
+      el.querySelector("strong").textContent =
+        percent == null ? "" : percent + "%";
+      const bar = el.querySelector("progress");
+      if (percent == null) bar.removeAttribute("value");
+      else bar.value = percent;
+      el.querySelector(".importDetail").innerText = details.join("\n");
+      const button = el.querySelector("button");
+      button.hidden = !job || complete || !info.polling;
+      button.textContent = job?.paused ? "Resume import" : "Pause import";
+      button.onclick = () =>
+        historyAction(button, job?.paused ? "resume" : "pause");
+    }
+    function updateImports(info) {
+      showProgress($("#wizardProgress"), info);
+      showProgress($("#syncProgress"), info);
+      const active = !!historyActive(info);
+      if (syncSettings) {
+        syncSettings.imported = info.imported;
+        $("#moreHistory").hidden = active;
+        $("#historyDays").disabled =
+          active || $("#historyPreset").value !== "custom";
+        $("#startImport").hidden = !info.imported;
+        $("#historyHelp").textContent =
+          info.progress?.days === 0
+            ? "All data checks Garmin again for older records. Existing data is kept."
+            : info.imported
+              ? "Choose a longer range ending at the last upload. Existing data is kept."
+              : "Choose how far back to import after connecting.";
+      }
+      const refresh =
+        watchingHistory && (!active || (!lastProgress && info.progress));
+      lastProgress = info.progress;
+      watchingHistory = active;
+      clearTimeout(historyTimer);
+      if (active)
+        historyTimer = setTimeout(
+          refreshSync,
+          box.open || settings.open ? 3000 : 15000,
+        );
+      if (refresh && !$("#activityTools") && picker.hidden) load(true);
+    }
+    async function historyAction(button, action) {
+      const error =
+        button.closest(".importProgress")?.querySelector(".importProblem") ||
+        $("#importError");
+      error.textContent = "";
+      if (action === "start" && !historyRange.valid()) return;
+      button.disabled = true;
+      try {
+        const r = await fetch("/history", {
+          method: "POST",
+          headers: {
+            "X-Garmin-Setup": "1",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action, days: historyRange.value() }),
+        });
+        if (!r.ok) {
+          error.textContent =
+            r.status === 409
+              ? "Choose a longer history range or wait for the current import to finish."
+              : "Could not update the import. Try again.";
+          return;
+        }
+        const progress = await r.json();
+        updateImports({
+          ...syncSettings,
+          connected: true,
+          imported: true,
+          polling: syncSettings?.polling ?? true,
+          progress,
+        });
+      } catch {
+        error.textContent = "Connection interrupted. Try again.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+    $("#startImport").onclick = (e) => historyAction(e.currentTarget, "start");
     let syncSettings;
     const settings = $("#preferences"),
       settingsForm = settings.querySelector("form");
@@ -2392,15 +3160,22 @@
         $("#repeatKey").value =
         $("#accessError").textContent =
           "";
+      $("#keyWarning").hidden = true;
       $("#dashKey").autocomplete = enable ? "new-password" : "current-password";
       $("#keyLabel").textContent = enable
         ? "New dashboard key"
         : "Current dashboard key";
       $("#accessNote").textContent = enable
-        ? "Use at least 12 characters. Choose a separate key from your Garmin password. Use HTTPS for remote access."
+        ? "We recommend a separate dashboard key and HTTPS for remote access."
         : "Removing protection opens the dashboard and API to everyone with network access.";
       $("#lockNow").hidden = !syncSettings?.protected || change;
     }
+    $("#dashKey").oninput = (event) => {
+      const length = Array.from(event.target.value.trim()).length;
+      $("#keyWarning").hidden =
+        !$("#protect").checked || !length || length >= 12;
+      $("#accessError").textContent = "";
+    };
     $("#protect").onchange = keyFields;
     $("#lockNow").onclick = async () => {
       try {
@@ -2413,6 +3188,48 @@
     settings.addEventListener("close", () => {
       $("#dashKey").value = $("#repeatKey").value = "";
     });
+    const tabs = Array.from(settings.querySelectorAll("[role=tab]"));
+    function showTab(tab) {
+      for (const item of tabs) {
+        const selected = item === tab;
+        item.setAttribute("aria-selected", selected);
+        item.tabIndex = selected ? 0 : -1;
+        document.getElementById(item.getAttribute("aria-controls")).hidden =
+          !selected;
+      }
+      $(".configBody").scrollTop = 0;
+      const shared = tab.id === "tabSync" || tab.id === "tabAccess";
+      $("#defaults").hidden = shared;
+      $("#configScope").textContent = shared
+        ? "Applies to everyone on this server."
+        : "Saved in this browser.";
+    }
+    tabs.forEach((tab, i) => {
+      tab.onclick = () => showTab(tab);
+      tab.onkeydown = (e) => {
+        const target = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        }[e.key];
+        if (target == null) return;
+        e.preventDefault();
+        showTab(tabs[target]);
+        tabs[target].focus();
+      };
+    });
+    settingsForm.addEventListener(
+      "invalid",
+      (e) => {
+        const panel = e.target.closest("[role=tabpanel]");
+        if (panel?.hidden)
+          showTab(
+            document.getElementById(panel.getAttribute("aria-labelledby")),
+          );
+      },
+      true,
+    );
     function openSettings() {
       let maps = true;
       try {
@@ -2420,6 +3237,7 @@
       } catch {}
       fillSettings({ ...prefs, zones: showZones, maps });
       $("#manage span").textContent = "Details ›";
+      showTab($("#tabSync"));
       settings.showModal();
       settings.scrollTop = 0;
       syncSettings = null;
@@ -2429,6 +3247,8 @@
         $("#historyDays").disabled =
           true;
       keyFields();
+      $("#moreHistory").hidden = true;
+      $("#importError").textContent = "";
       $("#serverNote").textContent = "Loading sync settings…";
       fetch("/connection")
         .then((r) => r.json())
@@ -2442,11 +3262,9 @@
           $("#interval").value = i.interval || 5;
           keyFields();
           $("#poll").checked = i.polling;
-          $("#historyDays").value = i.history;
-          $("#historyDays").disabled = i.imported;
-          $("#serverNote").textContent = i.imported
-            ? "Initial import complete. Pausing sync keeps your history."
-            : "Sync settings apply to this container. History is used for the first import.";
+          historyRange.init(i.imported ? 0 : i.history, i.imported);
+          $("#serverNote").textContent = "";
+          updateImports(i);
           $("#manage span").textContent = !i.connected
             ? "Connect ›"
             : !i.polling
@@ -2461,21 +3279,30 @@
     }
     $("#closePrefs").onclick = () => settings.close();
     $("#manage").onclick = () => {
-      settings.close();
+      if (!syncSettings?.connected) settings.close();
       showConnection();
     };
-    $("#defaults").onclick = () => fillSettings(defaults);
+    $("#defaults").onclick = () => {
+      const fields = settings.querySelectorAll(
+        "[role=tabpanel]:not([hidden]) [name]",
+      );
+      fillSettings(
+        Object.fromEntries(
+          Array.from(fields, (field) => [field.name, defaults[field.name]]),
+        ),
+      );
+    };
     settingsForm.onsubmit = async (e) => {
       e.preventDefault();
       if (syncSettings && $("#protect").checked !== !!syncSettings.protected) {
         const enable = $("#protect").checked,
           key = $("#dashKey").value;
         const fail = (msg) => {
+          showTab($("#tabAccess"));
           $("#accessError").textContent = msg;
           $("#dashKey").focus();
         };
-        if (enable && Array.from(key.trim()).length < 12)
-          return fail("Choose at least 12 characters.");
+        if (enable && !key.trim()) return fail("Enter a dashboard key.");
         if (enable && key !== $("#repeatKey").value)
           return fail("Keys do not match.");
         if (!key) return fail("Enter the current key.");
@@ -2491,21 +3318,24 @@
         syncSettings &&
         ($("#poll").checked !== syncSettings.polling ||
           +$("#interval").value !== (syncSettings.interval || 5) ||
-          +$("#historyDays").value !== syncSettings.history)
+          (!syncSettings.imported &&
+            historyRange.value() !== syncSettings.history))
       ) {
         try {
           await saveSync(
-            +$("#historyDays").value,
+            syncSettings.imported ? syncSettings.history : historyRange.value(),
             $("#poll").checked,
             +$("#interval").value,
           );
         } catch {
+          showTab($("#tabSync"));
           $("#serverNote").textContent =
             "Could not save. Reopen Config and retry.";
           return;
         }
       }
-      const previous = prefs.range;
+      const previous = prefs.range,
+        previousTrend = prefs.trendRange;
       for (const key of Object.keys(defaults)) {
         const f = settingsForm.elements[key];
         prefs[key] = f.type === "checkbox" ? f.checked : f.value;
@@ -2517,13 +3347,16 @@
       } catch {}
       showSpeed = prefs.speed === "speed";
       showZones = prefs.zones;
-      if (previous !== prefs.range) days = Number(prefs.range);
+      if (previous !== prefs.range) generalDays = Number(prefs.range);
+      if (previousTrend !== prefs.trendRange)
+        trendDays = Number(prefs.trendRange);
       settings.close();
       load(true);
     };
     let sleepAnchor = null;
     let page = "Overview",
-      days = Number(prefs.range),
+      generalDays = Number(prefs.range),
+      trendDays = Number(prefs.trendRange),
       offset = 0,
       selected = "",
       seq = 0,
@@ -2533,7 +3366,8 @@
     try {
       if (location.hash === "#Activities") {
         selected = sessionStorage.getItem("pulse-activity") || "";
-        days = Number(sessionStorage.getItem("pulse-days")) || 30;
+        generalDays =
+          Number(sessionStorage.getItem("pulse-days")) || generalDays;
       }
     } catch {}
     if (location.hash.startsWith("#key=")) {
@@ -2736,12 +3570,15 @@
           : '"></div><div class="legend">' +
             series
               .map(
-                ([label, c, a]) =>
+                ([label, c, a, summary]) =>
                   '<span><i style="background:' +
                   c +
                   '"></i>' +
-                  label +
-                  (a.length ? " &nbsp; " + fmt(a.at(-1)[1], precision) : "") +
+                  (summary ??
+                    label +
+                      (a.length
+                        ? " &nbsp; " + fmt(a.at(-1)[1], precision)
+                        : "")) +
                   "</span>",
               )
               .join("") +
@@ -5163,9 +6000,12 @@
             (r) => r.t >= start && r.t <= night.t && r[key] > 0,
           );
         const nightHR = overnight(ss, "heartrate"),
-          nightHRV = overnight(d.hrv_intraday, "hrvvalue");
+          nightHRV = overnight(d.hrv_intraday, "hrvvalue"),
+          restHR = night.restingheartrate > 0 ? F(night.restingheartrate) : "—",
+          restingNights = z.filter((n) => n.restingheartrate > 0);
         return (
-          grid(
+          '<div class="grid sleepStats">' +
+          [
             sleep,
             K(
               "Deep sleep",
@@ -5175,6 +6015,15 @@
               L(z, "deepsleepseconds"),
               indigo,
               "Sleep",
+            ),
+            K(
+              "Resting heart rate",
+              restHR,
+              "bpm",
+              at(night.t),
+              L(restingNights, "restingheartrate"),
+              red,
+              "heart",
             ),
             K(
               "Overnight HRV",
@@ -5194,7 +6043,8 @@
               orange,
               "heart",
             ),
-          ) +
+          ].join("") +
+          "</div>" +
           title(
             night.t
               ? "Night ending " +
@@ -5231,11 +6081,19 @@
               12,
               "stage",
             ),
-            one(
+            panel(
               "Overnight heart rate",
-              nightHR.length ? nightHR : overnight(hr, "heartrate"),
-              "heartrate",
-              red,
+              [
+                [
+                  "Heart rate",
+                  red,
+                  L(
+                    nightHR.length ? nightHR : overnight(hr, "heartrate"),
+                    "heartrate",
+                  ),
+                  "Resting HR · " + restHR + " bpm",
+                ],
+              ],
               "bpm",
             ),
             nightHRV.length
@@ -5275,7 +6133,7 @@
             one("Sleep score", z, "sleepscore", indigo, "/ 100"),
             one(
               "Resting heart rate",
-              z.filter((n) => n.restingheartrate > 0),
+              restingNights,
               "restingheartrate",
               red,
               "bpm",
@@ -5541,7 +6399,9 @@
             duration(act.elapsedduration),
             "",
             averagePace(act)
-              ? "Avg pace · " + averagePace(act)
+              ? (averageKind(act) === "speed"
+                  ? "Avg speed · "
+                  : "Avg pace · ") + averagePace(act)
               : clock(act.t) + " start",
             L(g, "speed"),
             blue,
@@ -5767,15 +6627,53 @@
           p.DoubleCadence = 2 * (p.cadence + (p.fractional_cadence || 0));
       }
     }
+    function averageKind(x) {
+      if (footActivity(x)) return "foot";
+      const type = String(x.activitytype || "")
+        .toLowerCase()
+        .split("_");
+      if (type.some((t) => ["swim", "swimming"].includes(t))) return "swim";
+      if (type.includes("rowing")) return "row";
+      if (
+        type.some((t) =>
+          [
+            "cycling",
+            "biking",
+            "bike",
+            "ebike",
+            "gravel",
+            "handcycling",
+            "skating",
+            "skiing",
+            "snowboarding",
+            "kayaking",
+            "paddling",
+            "paddleboarding",
+            "canoeing",
+            "rollerblading",
+          ].includes(t),
+        )
+      )
+        return "speed";
+      return "";
+    }
     function averagePace(x) {
-      if (!footActivity(x) || !(x.distance > 0)) return "";
+      const kind = averageKind(x);
+      if (!kind || !(x.distance > 0)) return "";
       const speed =
         x.averagespeed > 0
           ? x.averagespeed
           : x.distance / (x.duration > 0 ? x.duration : x.elapsedduration);
-      return speed > 0 && Number.isFinite(speed)
-        ? paceText(units.length / speed / 60) + " " + units.pace
-        : "";
+      if (!(speed > 0 && Number.isFinite(speed))) return "";
+      if (kind === "speed")
+        return fmt(speed * units.factor, 1) + " " + units.speed;
+      if (kind === "swim")
+        return (
+          paceText((units.imperial ? 91.44 : 100) / speed / 60) +
+          (units.imperial ? " min/100 yd" : " min/100 m")
+        );
+      if (kind === "row") return paceText(500 / speed / 60) + " min/500 m";
+      return paceText(units.length / speed / 60) + " " + units.pace;
     }
     function workoutRow(x) {
       const name = esc(x.activityname || x.activitytype || "Activity"),
@@ -5800,7 +6698,7 @@
       return (
         '<details class="training" id="activity"><summary aria-label="Select training">' +
         row(act) +
-        '</summary><div class="workouts"><input type="search" aria-label="Search training" placeholder="Search by name, sport or date" autocomplete="off"><div class="choices">' +
+        '</summary><div class="workouts"><div class="trainingFilters"><input type="search" aria-label="Search training" placeholder="Name or date" autocomplete="off"><select aria-label="Training type"><option value="">All types</option></select></div><div class="choices">' +
         acts
           .map(
             (x) =>
@@ -5828,6 +6726,45 @@
           "&end=" +
           (x.t + Math.min(D, Math.ceil(x.elapsedduration + 60) * 1000)),
       );
+    }
+    function compareCards(a, b) {
+      const metrics = [
+        ["distance", units.distance, units.length, 2],
+        ["elapsedduration", "", 1, 0],
+        ["averagehr", "bpm", 1, 0],
+        ["calories", "kcal", 1, 0],
+      ];
+      document.querySelectorAll("#view .kpi").forEach((card, i) => {
+        const [key, unit, scale, digits] = metrics[i];
+        // Subtract the displayed values so rounding never contradicts the cards.
+        const factor = 10 ** digits;
+        const read = (activity) =>
+          Number.isFinite(activity[key]) &&
+          (key !== "averagehr" || activity[key] > 0)
+            ? Math.round((activity[key] / scale) * factor)
+            : null;
+        const x = read(a),
+          y = read(b);
+        const format = (n) =>
+          key === "elapsedduration"
+            ? formatElapsed(n * 1000)
+            : fmt(n / factor, digits);
+        const row = (id, n) =>
+          `<div><strong>${id}</strong><b>${n == null ? "—" : format(n) + (unit ? "<small>" + unit + "</small>" : "")}</b></div>`;
+        const diff = y - x;
+        const delta =
+          x == null || y == null
+            ? "—"
+            : diff === 0
+              ? "Equal"
+              : (diff > 0 ? "+" : "−") +
+                format(Math.abs(diff)) +
+                (unit ? " " + unit : "");
+        card.insertAdjacentHTML(
+          "beforeend",
+          `<div class="pairStats">${row("A", x)}${row("B", y)}<div><span>B − A</span><span>${delta}</span></div></div>`,
+        );
+      });
     }
     let comparison = null;
     function setupCompare(act, primary, swap) {
@@ -5869,6 +6806,9 @@
         zoomRange = null;
         title.innerHTML = original;
         $("#comparison").innerHTML = "";
+        document
+          .querySelectorAll("#view .pairStats")
+          .forEach((el) => el.remove());
         $("#compare").textContent = "Compare";
         for (const chart of charts) delete chart.other;
       }
@@ -5912,6 +6852,7 @@
         const preferDistance = !!distanceAxis || swap?.distance;
         reset();
         comparison = x;
+        compareCards(act, x);
         routeComparison(x, data, shift);
         const timed = [act.t, Math.max(base[1], end)];
         const tracks = [
@@ -6078,11 +7019,27 @@
       };
       if (swap) overlay(swap.act, swap.primary);
     }
+    let trainingType = "";
     function bindTraining(acts, act) {
       const menu = $("#activity"),
         search = menu.querySelector("input"),
+        filter = menu.querySelector("select"),
         list = menu.querySelector(".choices"),
         summary = menu.querySelector("summary");
+      const sport = (x) => String(x.activitytype || "other").toLowerCase();
+      for (const type of [...new Set(acts.map(sport))].sort()) {
+        const label =
+          type === "hiit"
+            ? "HIIT"
+            : type.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
+        filter.add(new Option(label, type));
+      }
+      filter.value = trainingType;
+      if (filter.selectedIndex < 0) filter.value = trainingType = "";
+      filter.onchange = () => {
+        trainingType = filter.value;
+        search.oninput();
+      };
       const pageSize = 30;
       let matches = acts,
         rendered = 0;
@@ -6122,17 +7079,22 @@
         if (!menu.open) return;
         search.value = "";
         search.oninput();
-        while (rendered <= acts.indexOf(act)) more();
+        const position = matches.indexOf(act);
+        while (rendered <= position) more();
         const current = list.querySelector("[aria-current=true]");
-        list.scrollTop = current.offsetTop - list.offsetTop;
+        if (current) list.scrollTop = current.offsetTop - list.offsetTop;
         if (matchMedia("(pointer:fine)").matches)
           search.focus({ preventScroll: true });
       };
       search.oninput = () => {
         const q = search.value.trim().toLowerCase();
-        matches = q
-          ? index.filter(([, text]) => text.includes(q)).map(([x]) => x)
-          : acts;
+        matches = index
+          .filter(
+            ([x, text]) =>
+              (!filter.value || sport(x) === filter.value) &&
+              text.replaceAll("_", " ").includes(q.replaceAll("_", " ")),
+          )
+          .map(([x]) => x);
         rendered = 0;
         list.replaceChildren();
         more();
@@ -6140,7 +7102,7 @@
         menu.querySelector("p").hidden = !!matches.length;
       };
       menu.onkeydown = (e) => {
-        if (!menu.open) return;
+        if (!menu.open || e.target === filter) return;
         if (e.key === "Escape") {
           menu.open = false;
           summary.focus();
@@ -6202,6 +7164,7 @@
         end = midnight(iso(start + 36 * 3600000)),
         isSleep = page === "Sleep",
         isDay = page == "Day" || isSleep,
+        days = page === "Trends" ? trendDays : generalDays,
         span = isDay ? 1 : days;
       let range =
         '<div class="seg">' +
@@ -6269,7 +7232,8 @@
         if (isSleep) {
           const selectedDay = Date.parse(day) / D,
             today = calendarDay(now);
-          const size = Math.max(7, Math.min(days, 3650));
+          const size =
+            days === 3650 ? Math.max(7, today + 1) : Math.max(7, days);
           if (
             !sleepAnchor ||
             sleepAnchor.size !== size ||
@@ -6286,6 +7250,7 @@
           from = midnightAt(sleepAnchor.last - size + 1);
           overviewEnd = midnightAt(sleepAnchor.last + 1);
         }
+        if (days === 3650 && (isSleep || !isDay)) from = 0;
         let [o, d] = await Promise.all([
           request(
             "overview?start=" +
@@ -6383,6 +7348,180 @@
       next = $("#loginNext");
     let challenge = "",
       dismissed = false;
+    const keyLimits = $("#keyLimitations").content;
+    $("#setupLimits").append(keyLimits.cloneNode(true));
+    $("#changeMethod summary").after(keyLimits.cloneNode(true));
+    function methodFields() {
+      const byKey = $("#loginMethod").value === "key";
+      $("#setupLimits").hidden = $("#apiSetup").hidden = !byKey;
+      $("#mobileSetup").hidden = byKey;
+      $("#personalKey").disabled = $("#keyExpiry").disabled =
+        !!challenge || !byKey;
+      $("#loginEmail").disabled = $("#loginPassword").disabled =
+        !!challenge || byKey;
+      if (!challenge)
+        next.textContent = byKey ? "Connect with key" : "Continue";
+    }
+    $("#loginMethod").onchange = () => {
+      $("#personalKey").value =
+        $("#loginPassword").value =
+        loginError.textContent =
+          "";
+      methodFields();
+    };
+    function comparisonReport(result) {
+      const labels = {
+        activitygps: "Activity samples",
+        activitylap: "Laps",
+        activitysummary: "Activities",
+        bodybatteryintraday: "Body Battery",
+        bodycomposition: "Weight",
+        breathingrateintraday: "Respiration",
+        dailystats: "Daily summary",
+        fitnessage: "Fitness age",
+        hrv_intraday: "HRV",
+        heartrateintraday: "Heart rate",
+        racepredictions: "Race predictions",
+        sleepintraday: "Sleep timeline",
+        sleepsummary: "Sleep summary",
+        stepsintraday: "Step intervals",
+        stressintraday: "Stress",
+        vo2_max: "VO₂ max",
+        supplement: "Training & lifestyle",
+      };
+      const counts = (label, a, b) =>
+        '<div class="counts"><strong>' +
+        esc(label) +
+        "</strong><b>" +
+        a +
+        "</b><b>" +
+        b +
+        "</b></div>";
+      const detail = (label, items, css = "") =>
+        items.length
+          ? '<small class="' +
+            css +
+            '">' +
+            label +
+            " · " +
+            esc(items.join(", ")) +
+            "</small>"
+          : "";
+      return (
+        "<p>" +
+        esc(result.date) +
+        " · Sample counts by source. Field differences use dashboard metrics on this date. No data was saved.</p>" +
+        (result.fitWarning
+          ? "<p>Some original files could not be decoded. Activity counts may be incomplete.</p>"
+          : "") +
+        (result.rows.length
+          ? counts("Series", "Login", "Key") +
+            result.rows
+              .map(
+                (r) =>
+                  counts(
+                    labels[r.series] || r.series,
+                    fmt(r.connect),
+                    fmt(r.personal),
+                  ) +
+                  (r.matched !== Math.max(r.connect, r.personal)
+                    ? "<small>" +
+                      fmt(r.matched) +
+                      " matched by timestamp and ID</small>"
+                    : "") +
+                  detail("Login only", r.missing, "missing") +
+                  detail("Key only", r.added) +
+                  detail("Different values", r.changed),
+              )
+              .join("")
+          : "<p>No samples from either source. Try a different date.</p>")
+      );
+    }
+    function keyTools(info) {
+      const tools = $("#keyTools"),
+        report = $("#keyReport"),
+        field = $("#otherKey");
+      tools.hidden = false;
+      tools.open = $("#changeMethod").open = false;
+      tools.querySelector("summary").textContent = info.mobile
+        ? "Compare sync methods"
+        : "Manage Personal API key";
+      $("#keyHttp").hidden = window.isSecureContext;
+      $("#methodHint").textContent = info.mobile
+        ? "Compare one day from both APIs without changing sync. Choose a day with a workout." +
+          (info.personal
+            ? " Uses your saved key."
+            : " Your key is only saved if you switch.")
+        : "Enter a new key for the same Garmin account. Existing data will be kept.";
+      $("#compareFields").hidden = !info.mobile;
+      $("#useMobile").hidden = !info.personal || !info.mobile;
+      $("#usePersonal").textContent = info.personal
+        ? "Replace saved key"
+        : "Switch to Personal API";
+      $("#changeMethod").querySelector("summary").textContent = info.personal
+        ? "Manage saved key"
+        : "Change sync method";
+      field.value = $("#otherExpiry").value = report.textContent = "";
+      $("#compareDate").max = iso(Date.now());
+      $("#compareDate").value = iso(Date.now() - D);
+      const run = async (action) => {
+        const compare = action === "compare",
+          needsKey = action === "activate" || (compare && !info.personal);
+        if (needsKey && !field.value.trim()) {
+          field.focus();
+          report.textContent = "Enter your Personal API key.";
+          return;
+        }
+        if (compare && !$("#compareDate").value) {
+          report.textContent = "Choose a date.";
+          return;
+        }
+        const buttons = tools.querySelectorAll("button");
+        buttons.forEach((b) => (b.disabled = true));
+        report.textContent = compare
+          ? "Reading both sources…"
+          : "Checking connection…";
+        try {
+          const r = await fetch("/connection", {
+            method: "POST",
+            headers: {
+              "X-Garmin-Setup": "1",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              action,
+              apiKey: needsKey ? field.value.trim() : undefined,
+              date: $("#compareDate").value,
+              expires: $("#otherExpiry").value,
+            }),
+          });
+          if (!r.ok) {
+            report.textContent =
+              {
+                401: "Key rejected or expired.",
+                422: "The accounts do not match.",
+                424: "Garmin login could not fetch this date. Check sync and retry.",
+                429: "Please wait before retrying.",
+                409: "Another operation is in progress.",
+              }[r.status] || "Garmin request failed. No comparison was made.";
+            return;
+          }
+          if (compare) report.innerHTML = comparisonReport(await r.json());
+          else {
+            field.value = "";
+            if (box.open) await showConnection();
+            await refreshSync();
+          }
+        } catch {
+          report.textContent = "Connection interrupted. Please try again.";
+        } finally {
+          buttons.forEach((b) => (b.disabled = false));
+        }
+      };
+      $("#checkCoverage").onclick = () => run("compare");
+      $("#usePersonal").onclick = () => run("activate");
+      $("#useMobile").onclick = () => run("mobile");
+    }
     function phase(key = "") {
       challenge = key;
       $("#credentials").hidden = !!key;
@@ -6397,16 +7536,23 @@
         : "Connect Garmin";
       $("#connectText").textContent = key
         ? "Enter the code Garmin sent by email or text. This step expires after five minutes."
-        : "No account is connected. Sign in to start importing watch data. Only your session is saved on this device.";
+        : "Choose how to sync. Your key or sign-in session is stored in this dashboard’s private volume.";
       next.textContent = key ? "Verify and connect" : "Continue";
       loginError.textContent = "";
       form.hidden = false;
-      (key ? $("#loginCode") : $("#loginEmail")).focus();
+      methodFields();
+      (key
+        ? $("#loginCode")
+        : $("#personalKey").disabled
+          ? $("#loginEmail")
+          : $("#personalKey")
+      ).focus({ preventScroll: true });
     }
     async function showConnection() {
       if (!box.open) box.showModal();
       form.hidden = true;
       $("#connectFacts").replaceChildren();
+      $("#keyTools").hidden = true;
       $("#connectTitle").textContent = "Garmin connection";
       $("#connectText").textContent = "Checking connection…";
       try {
@@ -6417,10 +7563,10 @@
         const info = await response.json(),
           s = info.status;
         if (!box.open) return;
+        updateImports(info);
         if (!info.connected) {
           $("#insecure").hidden = window.isSecureContext;
-          $("#firstDays").value = info.history;
-          $("#firstDays").disabled = info.imported;
+          firstRange.init(info.history);
           $("#firstDays").dataset.previous = info.history;
           $("#firstDays").dataset.interval = info.interval || 5;
           $("#firstDays").dataset.poll = String(info.polling);
@@ -6429,9 +7575,14 @@
         }
         $("#connectText").textContent =
           "Your Garmin session is stored in this dashboard’s private volume.";
+        keyTools(info);
+        if (info.expires && Date.parse(info.expires) - Date.now() <= 7 * D)
+          $("#connectText").textContent =
+            "Your key is expiring or expired. Replace it below to keep syncing.";
         const stamp = (t) => (t ? date(t) + " · " + clock(t) : "—");
         const rows = [
-          ["Session", "Saved"],
+          ["Sync method", info.personal ? "Personal API key" : "Garmin login"],
+          ...(info.expires ? [["Key expiry", info.expires]] : []),
           [
             "Sync",
             !info.polling
@@ -6443,7 +7594,7 @@
                   : "Starting…",
           ],
           ["Last checked", stamp(s?.checked)],
-          ["Watch upload", stamp(s?.watch)],
+          ...(info.personal ? [] : [["Watch upload", stamp(s?.watch)]]),
           ["Poll interval", (info.interval || 5) + " minutes"],
           ...(s?.retryAfter > Date.now()
             ? [["Rate limit until", stamp(s.retryAfter)]]
@@ -6471,6 +7622,7 @@
     box.onclose = () => {
       dismissed = true;
       form.reset();
+      $("#otherKey").value = $("#keyReport").textContent = "";
       challenge = "";
     };
     box.oncancel = (e) => {
@@ -6482,11 +7634,17 @@
       if (next.disabled) return;
       const payload = challenge
         ? { challenge, code: $("#loginCode").value.trim() }
-        : {
-            email: $("#loginEmail").value.trim(),
-            password: $("#loginPassword").value,
-          };
+        : $("#loginMethod").value === "key"
+          ? {
+              apiKey: $("#personalKey").value.trim(),
+              expires: $("#keyExpiry").value,
+            }
+          : {
+              email: $("#loginEmail").value.trim(),
+              password: $("#loginPassword").value,
+            };
       $("#loginPassword").value = $("#loginCode").value = "";
+      $("#personalKey").value = "";
       next.disabled =
         $("#restartLogin").disabled =
         $("#dismissConnect").disabled =
@@ -6496,13 +7654,13 @@
       loginError.textContent = "";
       try {
         const daysInput = $("#firstDays");
-        if (!challenge && daysInput.value !== daysInput.dataset.previous) {
+        if (!challenge && firstRange.value() !== +daysInput.dataset.previous) {
           await saveSync(
-            +daysInput.value,
+            firstRange.value(),
             daysInput.dataset.poll !== "false",
             +daysInput.dataset.interval,
           );
-          daysInput.dataset.previous = daysInput.value;
+          daysInput.dataset.previous = firstRange.value();
         }
         const response = await fetch("/connection", {
           method: "POST",
@@ -6528,7 +7686,9 @@
               : response.status === 401
                 ? challenge
                   ? "Check the verification code or start over."
-                  : "Sign-in failed. Check your email and password."
+                  : payload.apiKey
+                    ? "Key rejected. Check your Personal API key."
+                    : "Sign-in failed. Check your email and password."
                 : "Could not contact Garmin. Try again later.";
           return;
         }
@@ -6541,20 +7701,14 @@
         form.hidden = true;
         $("#connectTitle").textContent = "Garmin connected";
         $("#connectText").textContent =
-          "Your session was saved. The first sync can take several minutes. Close this window to view your dashboard.";
+          "Your session was saved. You can close this window and follow the import in Config → Sync.";
         $(".state").textContent = "Starting sync";
-        let checks = 0;
-        const watch = setInterval(async () => {
-          try {
-            const data = await (await fetch("/connection")).json();
-            if (data.status?.checked || ++checks >= 60) {
-              clearInterval(watch);
-              load(true);
-            }
-          } catch {
-            clearInterval(watch);
-          }
-        }, 5000);
+        updateImports({
+          connected: true,
+          imported: false,
+          polling: daysInput.dataset.poll !== "false",
+        });
+        await refreshSync();
       } catch {
         loginError.textContent = "Connection interrupted. Please try again.";
       } finally {
@@ -6590,6 +7744,7 @@
         ? Math.max(0, Math.floor((now - state.watch) / 60000)) + " min ago"
         : "";
       btn.textContent = healthy ? age || "Connected" : label;
+      if (state?.keyExpiring) btn.textContent = "Renew key";
       if (healthy) {
         const dot = document.createElement("i");
         dot.className = "dot";
@@ -6600,20 +7755,27 @@
       btn.setAttribute("aria-label", btn.title);
     }
     async function refreshSync() {
-      if (document.hidden) return;
+      if (document.hidden || readingProgress) return;
+      readingProgress = true;
       try {
         const response = await fetch("/connection", { cache: "no-store" });
         if (response.status === 401) return location.reload();
         if (!response.ok) throw Error();
         const info = await response.json();
+        updateImports(info);
         renderSync({
           ...info.status,
           interval: info.interval,
           paused: !info.polling,
           login: !info.connected,
+          keyExpiring:
+            info.expires && Date.parse(info.expires) - Date.now() <= 7 * D,
         });
       } catch {
         renderSync({ ok: false });
+        if (watchingHistory) historyTimer = setTimeout(refreshSync, 10000);
+      } finally {
+        readingProgress = false;
       }
     }
     setInterval(refreshSync, 60000);
@@ -6660,7 +7822,8 @@
       if (b.id === "resetZoom") return updateRange(null);
       if (b.id == "reload") return load(true);
       if (b.dataset.days) {
-        days = +b.dataset.days;
+        if (page === "Trends") trendDays = +b.dataset.days;
+        else generalDays = +b.dataset.days;
         return load();
       }
       if (b.dataset.shift) {

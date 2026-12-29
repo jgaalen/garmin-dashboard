@@ -106,15 +106,7 @@ pub async fn change(
                 access.sessions.clear();
             }
         } else {
-            if action != "enable"
-                || body["key"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .trim()
-                    .chars()
-                    .count()
-                    < 12
-            {
+            if action != "enable" || body["key"].as_str().unwrap_or_default().trim().is_empty() {
                 return Err(StatusCode::BAD_REQUEST);
             }
             let mut record = [0u8; 48];
