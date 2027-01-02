@@ -1,3 +1,4 @@
+mod cadence;
 use super::*;
 use chrono::{Datelike, Days, NaiveDate, TimeZone};
 use chrono_tz::Europe::Amsterdam;
@@ -67,7 +68,7 @@ pub(super) fn definitions() -> Vec<V> {
     workouts["activity_id"] =
         json!({"type":"string","description":"Optional exact ID for a full workout summary."});
     workouts["offset"] = json!({"type":"integer","minimum":0});
-    let mut series = dates;
+    let mut series = dates.clone();
     series["series"] =
         json!({"type":"string","enum":SERIES.iter().map(|s|s.0).collect::<Vec<_>>()});
     series["metric"] =
@@ -94,6 +95,12 @@ pub(super) fn definitions() -> Vec<V> {
             "Get full summaries and B minus A deltas for two workout IDs.",
             json!({"a":id,"b":id}),
             &["a", "b"],
+        ),
+        spec(
+            "running_cadence_trend",
+            "Use once for running cadence vs pace, speed or tempo over time. Scans all runs locally, returning monthly averages and first vs second half cadence in matching pace bands. Omit dates for the last 365 days. Maximum 366 days. Do not query individual tracks for this.",
+            dates,
+            &[],
         ),
         spec(
             "get_metrics",
@@ -323,6 +330,7 @@ pub(super) async fn call(app: &App, name: &str, a: &V) -> Result<V> {
     }
     let offset = a["offset"].as_u64().unwrap_or_default() as usize;
     match name {
+        "running_cadence_trend" => return cadence::trend(app, a).await,
         "list_metrics" => {
             return Ok(
                 json!({"units":UNITS,"today":local(Utc::now().timestamp_nanos_opt().unwrap()).date_naive(),"metrics":SERIES.iter().map(|s|(s.0,s.2)).collect::<BTreeMap<_,_>>() }),
@@ -451,7 +459,7 @@ mod tests {
                 ));
             }
         }
-        assert_eq!(definitions().len(), 4);
+        assert_eq!(definitions().len(), 5);
     }
     #[test]
     fn counts_only_one_complete_summary_per_workout() {

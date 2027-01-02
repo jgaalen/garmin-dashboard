@@ -24,6 +24,8 @@ pub(crate) struct Job {
     #[serde(default)]
     training_only: bool,
     #[serde(default)]
+    swim: Option<(i64, i64, String)>,
+    #[serde(default)]
     calendar_scan: bool,
     #[serde(default)]
     training_found: usize,
@@ -49,6 +51,7 @@ impl Job {
         let mut job = Self {
             stage: Stage::Activities,
             training_only: false,
+            swim: None,
             calendar_scan: false,
             training_found: 0,
             last_full: None,
@@ -80,7 +83,7 @@ impl Job {
         job
     }
     fn full_window(&self) -> Option<(Date, u64)> {
-        if self.training_only {
+        if self.training_only || self.swim.is_some() {
             self.last_full
         } else {
             Some((self.end, self.days))
@@ -180,7 +183,7 @@ impl Job {
             Stage::Complete => None,
             _ => Some(self.through),
         };
-        json!({"trainingOnly":self.training_only,"trainingFound":self.training_found,"phase":phase,"paused":self.paused,"days":self.days,"end":self.end,"processed":self.processed,"total":total,"activities":self.activities,"current":current,"eta":eta,"retry":if self.done(){0}else{self.retry.max(cooldown().saturating_mul(1000))}})
+        json!({"swim":self.swim.as_ref().map(|s|s.0.to_string()),"trainingOnly":self.training_only,"trainingFound":self.training_found,"phase":phase,"paused":self.paused,"days":self.days,"end":self.end,"processed":self.processed,"total":total,"activities":self.activities,"current":current,"eta":eta,"retry":if self.done(){0}else{self.retry.max(cooldown().saturating_mul(1000))}})
     }
     fn persist(&self) -> Result<()> {
         let path = format!("{FILE_JOB}.tmp");
@@ -317,6 +320,22 @@ impl Job {
             Stage::Days => {
                 let start = std::time::Instant::now();
                 let day = self.dates.last().context("empty import queue")?.to_string();
+                if let Some((id, t, sport)) = &self.swim {
+                    // Re-read only this activity, without moving the history cursor.
+                    let tags =
+                        json!({"activityid":id.to_string(),"activity_id":id,"activityname":sport});
+                    let mut batch = Batch::new();
+                    if client.personal() {
+                        client.fit(*id, &tags, *t, &mut batch).await?;
+                    } else {
+                        client.laps(*id, &tags, &mut batch).await?;
+                    }
+                    batch.retain(|name, _| name == "activitylap");
+                    let found = !batch.is_empty();
+                    client.app.save(batch, &self.device).await?;
+                    self.record(found as usize, start.elapsed().as_millis() as u64);
+                    return Ok(());
+                }
                 if self.training_only {
                     ensure!(!client.personal(), "Garmin login required");
                     let mut batch = Batch::new();
@@ -396,6 +415,44 @@ pub(crate) async fn command(
     let mut slot = app.history.lock().await;
     let conflict = StatusCode::CONFLICT;
     let mut job = match body["action"].as_str() {
+        Some("swim") => {
+            if !app.settings.borrow().polling
+                || slot.as_ref().is_some_and(|j| !j.done())
+                || !std::path::Path::new(CHECKPOINT).is_file()
+            {
+                return Err(conflict);
+            }
+            let bad = StatusCode::BAD_REQUEST;
+            let t = body["t"]
+                .as_i64()
+                .filter(|v| (1..9_000_000_000_000).contains(v))
+                .ok_or(bad)?;
+            let id = body["id"]
+                .as_str()
+                .and_then(|s| s.parse::<i64>().ok())
+                .filter(|n| *n > 0)
+                .ok_or(bad)?;
+            let ts = t * 1_000_000;
+            let cols = app.cols("activitysummary");
+            let rows = app
+                .read("activitysummary", ts, ts + 1_000_000)
+                .await
+                .map_err(|_| StatusCode::BAD_GATEWAY)?;
+            let row = latest(rows, cols)
+                .remove(&(ts, id.to_string()))
+                .ok_or(bad)?;
+            let sport = row[ix(cols, "activitytype").ok_or(bad)?]
+                .as_str()
+                .filter(|s| s.contains("swim"))
+                .ok_or(bad)?;
+            let day = chrono::DateTime::from_timestamp_millis(t)
+                .ok_or(bad)?
+                .date_naive();
+            let mut j = Job::new(day, day, 1, "Garmin");
+            j.last_full = slot.as_ref().and_then(Job::full_window);
+            j.swim = Some((id, t, sport.into()));
+            j
+        }
         Some("start" | "training") => {
             let last = fs::read_to_string(CHECKPOINT)
                 .ok()
@@ -491,6 +548,10 @@ pub(super) async fn tick(app: &App) -> Result<bool> {
         Ok(()) => {
             job = next;
             job.retry = 0;
+        }
+        Err(_) if job.swim.is_some() => {
+            job.record(0, 0);
+            eprintln!("Swim refresh unavailable");
         }
         Err(_) => {
             job.retry = Utc::now().timestamp_millis() + 300000;

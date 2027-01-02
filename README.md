@@ -58,9 +58,42 @@ To extend a completed import, open **Config → Sync**, choose a longer range an
 
 Filter by sport and search by name or date. Hover over the route to see distance, pace and heart rate at that point. Drag across a chart to zoom.
 
+Choose a route colour in the map header or set a default in **Config → Maps**. The selector offers the measurements available on that route. The scale normally spans the workout's 10th to 90th percentiles. Grey segments indicate missing measurements. Comparing two activities uses separate A/B colours.
+
+The **Heart rate histogram** and **Power distribution** show recorded time in each interval. Adjust the bin width and hover over a bar for its duration and share. Colours show Garmin heart rate zones when available. The charts follow activity zoom and include measured zero watts. Intervals longer than 12 seconds and missing samples are excluded.
+
+**Config → Charts → Adaptive smoothing** smooths dense sensor traces as you zoom out. Zoom in to see individual readings. Tooltips and statistics use the original samples.
+
+Use **Import FIT** to select one or more uncompressed activity files from one athlete (up to 16 MiB and 24 hours each). The dashboard processes them in order and reports duplicates and errors. Stop finishes the current file. Imports stay on this server.
+
+- **Guest athlete** is the default. Guest workouts are available in Activities and Compare, stored separately under `/data/guest-activities`, and excluded from personal statistics and AI tools. Anyone with dashboard access can see the workouts and recorded GPS locations.
+- Choose **My activities** to include the workouts in your own history. Existing activities with the same start time (within one second) are skipped.
+
 ![Activity route with a pace gradient, heart rate zones and pace chart](docs/activities.png)
 
 Select **Compare** to overlay two workouts. Switch between elapsed time and distance to see who was ahead at the same point. **Swap A/B** preserves the zoom. Hover over overlapping routes to compare samples within 30 metres of each other.
+
+### Performance
+
+The sport tabs show only workouts recorded in the selected range. If your selected sport has no workouts in the new range, the first available sport opens. **All sports** appears when two or more sports are available.
+
+In **Running efficiency**, select a 5 bpm band to compare pace and distance per heartbeat over time. Each point needs at least 60 seconds of paired readings in that band. The calculation uses elapsed sampling intervals up to 12 seconds and running paces from 2:00 to under 12:00 min/km. The orange line shows the daily or monthly mean. Select a point to open its run.
+
+Under **Running bests**, select a point to open the run behind it.
+
+- **Pace–duration curve** shows the best sustained pace in the selected range, from 30 seconds up to six hours where recorded. Choose a calendar year for a dashed comparison. The calculation uses elapsed time and interpolated distance. Stops count. Distance resets and recording gaps over 12 seconds break a continuous effort.
+- **Personal records** tracks improvements in the fastest elapsed splits over 1 km, 5 km, 10 km, half marathon and marathon distances. Training runs count. **In range** carries forward the record that stood at the start of the selected period.
+- **Race predictions vs results** compares the complete elapsed time of a race with Garmin’s last prediction in the 14 days before race day. A suggested match requires a race-like name and a distance within 3% of the target. Use **Review** or **Manage results** to confirm, exclude or add a run and optionally enter an official finish time. These edits stay in this browser and leave the original activity and split records unchanged.
+
+Select a sport and date range to explore the training calendar, route heatmap and individual workout effort heatmaps. Select a calendar date to inspect its sessions. Use the pace or power bands to compare similar efforts across workouts. The rolling correlation uses ten qualifying workouts per point and shows association, not causation.
+
+Available views depend on the recording. Running supports cadence, stride length and heart rate at comparable paces. Cycling supports speed, climbing and sustained power when recorded. Swimming supports pace per 100 m or 100 yd, SWOLF and strokes per length, with stroke and pool filters when available.
+
+### Recovery
+
+Compare daily Body Battery charge and drain with the sleep schedule. Bedtime is estimated from wake time, sleep duration and awake time. Longer ranges use medians over seven or thirty days. Hover over either chart to inspect both.
+
+Choose overnight recharge, HRV, resting heart rate or restless moments per hour to group nights by sleep metrics and the previous calendar day's recorded sport. Dots show medians, bars show the middle 50%, and the dashed line shows the overall median for the included nights. Days with no recorded workout may include unrecorded exercise. These comparisons show associations and cannot establish causes.
 
 ### Trends
 
@@ -87,7 +120,7 @@ Ask a question beside your charts or connect an assistant you already use. Both 
 
 *The example uses simulated records and a scripted reply. Try asking “Chart my daily steps for the last seven days as an SVG and highlight my busiest day.”*
 
-Both interfaces use the four read-only tools below. They cannot change Garmin records, start a sync or run arbitrary commands.
+Both interfaces use the five read-only tools below. They cannot change Garmin records, start a sync or run arbitrary commands.
 
 **Before enabling either option**, restrict access to the dashboard. Anyone who can access Config can manage AI connections and issue MCP tokens. Use localhost or HTTPS. Treat the volume and backups as sensitive. The server encrypts the provider credential and stores its encryption key separately in the same private session directory.
 
@@ -125,6 +158,7 @@ For a private dashboard, expand **Claude Code**, **Codex CLI and desktop** or **
 | `list_metrics` | Find available series, metric names, time zone and units. |
 | `list_activities` | Filter activity history by sport or ID. Get totals by day, week, month or year, or page through sessions. |
 | `compare_activities` | Compare two IDs and calculate differences. |
+| `running_cadence_trend` | Compare running cadence at similar paces across two halves of a date range. Defaults to 365 days, up to 366 days. |
 | `get_metrics` | Read summaries, time buckets or raw samples, including laps and workout measurements. |
 
 Dates are inclusive Europe/Amsterdam dates. Daily metrics and activities can span the full history. Request continuous readings in windows of up to 31 days and workout readings in windows of up to three days. Follow the returned offset for longer result lists. The tools omit GPS coordinates, activity names, free-text notes and credentials. Individual readings and workout times can still be sensitive.
@@ -169,6 +203,8 @@ docker run -d --name garmin-dashboard \
 ```
 
 For Compose, set `GARMIN_IMAGE=garmin-dashboard:local` in `.env`. The Docker build runs the Rust tests with Rust 1.100. To run them directly, use `cargo test --locked`.
+
+Run the chart and swimming tests with `node --test performance-test.cjs insights-test.cjs swim-test.cjs`. With Playwright and Google Chrome installed, run `node sport-switch-test.cjs` to check sport changes and date filtering using simulated workouts.
 
 ## Credits
 

@@ -106,6 +106,22 @@ impl App {
                             json!(v.as_i64().or_else(|| v.as_f64().map(|x| x.round() as i64)))
                         }
                         "text" if !v.is_string() => json!(v.to_string()),
+                        // A refresh may omit optional swim fields supplied by
+                        // an earlier sync. Preserve those on the same lap.
+                        "json"
+                            if name == "activitylap"
+                                && k == "extra"
+                                && prev[i].is_object()
+                                && v.is_object() =>
+                        {
+                            let mut merged = prev[i].clone();
+                            for (key, value) in v.as_object().unwrap() {
+                                if !value.is_null() {
+                                    merged[key] = value.clone();
+                                }
+                            }
+                            merged
+                        }
                         _ => v.clone(),
                     };
                 }
@@ -114,10 +130,20 @@ impl App {
                     rows.push(row)
                 }
             }
+            let invalidate = matches!(
+                name.as_str(),
+                "activitygps" | "activitylap" | "activitysummary"
+            ) && !rows.is_empty();
             for chunk in rows.chunks(3000) {
                 self.post("append", json!({"table":name,"rows":chunk}))
                     .await?;
                 n += chunk.len()
+            }
+            if invalidate && let Some(i) = ix(cols, "activityid") {
+                let mut cache = self.performance.lock().await;
+                for id in rows.iter().filter_map(|row| row[i].as_str()) {
+                    cache.remove(id);
+                }
             }
         }
         if n > 0 {
