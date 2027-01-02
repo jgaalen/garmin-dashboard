@@ -14,10 +14,14 @@ mod access;
 mod ai;
 mod db;
 mod garmin;
+mod import;
 mod login;
+mod performance;
 mod setup;
 #[derive(Clone)]
 struct App {
+    performance: performance::Cache,
+    importing: Arc<tokio::sync::Mutex<()>>,
     ai: Arc<ai::Assistant>,
     history: Arc<tokio::sync::Mutex<Option<garmin::history::Job>>>,
     wake: Arc<tokio::sync::Notify>,
@@ -34,6 +38,15 @@ async fn api(
     Path(group): Path<String>,
     Query(q): Query<HashMap<String, String>>,
 ) -> Result<Json<V>, StatusCode> {
+    if group == "track"
+        && let Some(id) = q.get("id").filter(|s| s.starts_with("guest-")).cloned()
+    {
+        return tokio::task::spawn_blocking(move || import::guest(&id))
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+            .map(Json)
+            .ok_or(StatusCode::NOT_FOUND);
+    }
     let names: &[&str] = match group.as_str() {
         "overview" => &[
             "dailystats",
@@ -54,6 +67,7 @@ async fn api(
             "hrv_intraday",
             "sleepintraday",
         ],
+        "activities" if q.contains_key("predictions") => &["activitysummary","racepredictions"],
         "activities" => &["activitysummary"],
         "track" => &["activitygps", "activitylap"],
         _ => return Err(StatusCode::NOT_FOUND),
@@ -100,7 +114,12 @@ async fn api(
                     && let Some(o) = v.as_object()
                 {
                     for (field, num) in o {
-                        if num.is_number() {
+                        if num.is_number()
+                            || (*name == "activitylap" && field == "lengths" && num.is_array())
+                            || (matches!(*name, "activitylap" | "activitysummary")
+                                && field == "swimStroke"
+                                && num.is_string())
+                        {
                             item[field] = num.clone()
                         }
                     }
@@ -121,7 +140,7 @@ async fn api(
                     item[k] = v
                 }
             }
-            if group == "activities" {
+            if group == "activities" && *name == "activitysummary" {
                 item.as_object_mut().unwrap().retain(|k, _| {
                     matches!(
                         k.as_str(),
@@ -131,6 +150,12 @@ async fn api(
                             | "distance"
                             | "elapsedduration"
                             | "averagespeed"
+                            | "averageSWOLF"
+                            | "averageSwimCadence"
+                            | "swimStroke"
+                            | "totalNumberOfStrokes"
+                            | "numberOfActiveLengths"
+                            | "poolLength"
                             | "averagehr"
                             | "maxhr"
                             | "calories"
@@ -171,6 +196,7 @@ async fn api(
         }
     }
     if group == "track"
+        && !q.contains_key("local")
         && out["activitygps"]
             .as_array()
             .is_some_and(|rows| rows.iter().any(|r| r["heartrate"].is_number()))
@@ -178,6 +204,15 @@ async fn api(
         && let Ok(limits) = garmin::zone_limits(&a, id).await
     {
         out["zoneLimits"] = json!(limits);
+    }
+    if group == "activities" && q.contains_key("guests") {
+        let list = out["activitysummary"].as_array_mut().unwrap();
+        list.extend(
+            tokio::task::spawn_blocking(import::guests)
+                .await
+                .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?,
+        );
+        list.sort_by_key(|r| r["t"].as_i64().unwrap_or_default());
     }
     Ok(Json(out))
 }
@@ -205,6 +240,8 @@ async fn main() -> Result<()> {
     let db =
         breaktest_db::Database::open(root, String::new(), false).map_err(anyhow::Error::msg)?;
     let app = App {
+        performance: Default::default(),
+        importing: Default::default(),
         ai: Arc::new(ai::Assistant::load()?),
         history: Arc::new(tokio::sync::Mutex::new(garmin::history::load()?)),
         wake: Default::default(),
@@ -232,6 +269,39 @@ async fn main() -> Result<()> {
         .route(
             "/",
             get(|| async { Html(fs::read_to_string("index.html").unwrap_or_default()) }),
+        )
+        .route(
+            "/insights.js",
+            get(|| async {
+                (
+                    [("content-type", "text/javascript")],
+                    include_str!("insights.js"),
+                )
+            }),
+        )
+        .route(
+            "/performance.js",
+            get(|| async {
+                (
+                    [("content-type", "text/javascript")],
+                    include_str!("performance.js"),
+                )
+            }),
+        )
+        .route(
+            "/api/import-fit",
+            axum::routing::post(import::upload)
+                .layer(axum::extract::DefaultBodyLimit::max(16 * 1024 * 1024)),
+        )
+        .route("/api/performance", get(performance::api))
+        .route(
+            "/swim.js",
+            get(|| async {
+                (
+                    [("content-type", "text/javascript")],
+                    include_str!("swim.js"),
+                )
+            }),
         )
         .route(
             "/chat-markdown.js",

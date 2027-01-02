@@ -214,9 +214,13 @@ fn decode_fit(bytes: Vec<u8>, tags: V, start: i64) -> Result<Batch> {
         file.take(64 * 1024 * 1024 + 1).read_to_end(&mut data)?;
         ensure!(data.len() <= 64 * 1024 * 1024, "large FIT file");
     }
+    Ok(fit_points(&fitparser::from_bytes(&data)?, tags, start))
+}
+pub(crate) fn fit_points(records: &[fitparser::FitDataRecord], tags: V, start: i64) -> Batch {
     let mut batch = Batch::new();
     let mut lap = 0;
-    for rec in fitparser::from_bytes(&data)? {
+    let pool = swim::Pool::read(records);
+    for rec in records {
         use fitparser::profile::MesgNum;
         let is_lap = match rec.kind() {
             MesgNum::Lap => true,
@@ -269,13 +273,14 @@ fn decode_fit(bytes: Vec<u8>, tags: V, start: i64) -> Result<Batch> {
         if is_lap {
             lap += 1;
             p["index"] = json!(lap);
+            pool.attach(rec, t, &mut p);
             put(&mut batch, "activitylap", t, p)
         } else {
             p["durationseconds"] = json!((t - start) as f64 / 1000.);
             put(&mut batch, "activitygps", t, p)
         }
     }
-    Ok(batch)
+    batch
 }
 
 pub(super) async fn sync(c: &mut Garmin<'_>) -> Result<i64> {
@@ -473,7 +478,6 @@ mod tests {
     }
     #[test]
     fn reads_zipped_fit_records_and_laps() {
-        use zip::write::SimpleFileOptions;
         // Two FIT definitions and their records, with a little-endian FIT header.
         let mut bytes = vec![0x40, 0, 0, 20, 0, 3, 253, 4, 0x86, 0, 4, 0x85, 3, 1, 2, 0];
         bytes.extend(1_000_000_000u32.to_le_bytes());
@@ -482,6 +486,38 @@ mod tests {
         bytes.extend([0x41, 0, 0, 19, 0, 2, 2, 4, 0x86, 9, 4, 0x86, 1]);
         bytes.extend(1_000_000_000u32.to_le_bytes());
         bytes.extend(100_000u32.to_le_bytes());
+        let data = read_fixture(bytes);
+        let point = data["activitygps"].values().next().unwrap();
+        assert_eq!(point["latitude"], 90.0);
+        assert_eq!(point["heartrate"].as_f64(), Some(145.0));
+        assert_eq!(
+            data["activitylap"].values().next().unwrap()["distance"].as_f64(),
+            Some(1000.)
+        );
+        assert!(data["activitylap"].values().next().unwrap()["extra"].is_null());
+    }
+    #[test]
+    fn pool_fit_keeps_stroke_and_length_data() {
+        let mut bytes = vec![
+            0x40, 0, 0, 101, 0, 5, 2, 4, 0x86, 4, 4, 0x86, 5, 2, 0x84, 7, 1, 0, 12, 1, 0, 0,
+        ];
+        bytes.extend(1_000_000_000u32.to_le_bytes());
+        bytes.extend(26000u32.to_le_bytes());
+        bytes.extend([14, 0, 0, 1]);
+        bytes.extend([0x41, 0, 0, 19, 0, 2, 2, 4, 0x86, 7, 4, 0x86, 1]);
+        bytes.extend(1_000_000_000u32.to_le_bytes());
+        bytes.extend(26000u32.to_le_bytes());
+        bytes.extend([0x42, 0, 0, 18, 0, 1, 44, 2, 0x84, 2]);
+        bytes.extend(2500u16.to_le_bytes());
+        let b = read_fixture(bytes);
+        let l = &b["activitylap"].values().next().unwrap()["extra"]["lengths"][0];
+        assert_eq!(l["swimStroke"], "freestyle", "{l}");
+        assert_eq!(l["distance"].as_f64(), Some(25.));
+        assert_eq!(l["totalNumberOfStrokes"], 14);
+        assert_eq!(l["duration"].as_f64(), Some(26.));
+    }
+    fn read_fixture(bytes: Vec<u8>) -> Batch {
+        use zip::write::SimpleFileOptions;
         let mut file = vec![12, 0x10, 0, 0];
         file.extend((bytes.len() as u32).to_le_bytes());
         file.extend(b".FIT");
@@ -508,12 +544,6 @@ mod tests {
             0,
         )
         .unwrap();
-        let point = data["activitygps"].values().next().unwrap();
-        assert_eq!(point["latitude"], 90.0);
-        assert_eq!(point["heartrate"].as_f64(), Some(145.0));
-        assert_eq!(
-            data["activitylap"].values().next().unwrap()["distance"].as_f64(),
-            Some(1000.)
-        );
+        data
     }
 }

@@ -1,5 +1,6 @@
 pub(crate) mod history;
 pub(crate) mod personal;
+mod swim;
 use super::*;
 use chrono_tz::Europe::Amsterdam;
 use db::*;
@@ -339,6 +340,7 @@ impl Garmin<'_> {
                 l,
                 "averageRunCadence maxHR maxSpeed maxPower normalizedPower groundContactTime strideLength verticalOscillation verticalRatio elevationGain elevationLoss",
             );
+            swim::lap(&mut metrics, l);
             p["extra"] = metrics;
             for (k, f) in [
                 ("avg_hr", "averageHR"),
@@ -351,6 +353,9 @@ impl Garmin<'_> {
                 ("avg_temperature", "averageTemperature"),
             ] {
                 p[k] = l[f].clone()
+            }
+            if p["elapsed_time"].is_null() {
+                p["elapsed_time"] = l["duration"].clone();
             }
             put(b, "activitylap", ms(&l["startTimeGMT"]), p)
         }
@@ -382,6 +387,7 @@ impl Garmin<'_> {
                     a,
                     "averageRunCadence maxRunCadence averagePower maxPower normalizedPower averageRunningCadenceInStepsPerMinute averageGroundContactTime averageVerticalOscillation averageVerticalRatio averageStrideLength trainingLoad peakTrainingEffect aerobicTrainingEffect anaerobicTrainingEffect",
                 );
+                swim::metrics(&mut metrics, a);
                 if metrics != json!({}) {
                     summary["extra"] = metrics;
                 }

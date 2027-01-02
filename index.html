@@ -1378,6 +1378,88 @@
       padding: 12px;
     }
 
+    #fitDialog {
+      width: min(440px, 93vw);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      color: var(--fg);
+    }
+    #fitForm {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    #fitForm p {
+      margin: 0;
+      line-height: 1.55;
+    }
+    #fitForm h2 {
+      margin: 0;
+      font-size: 21px;
+      text-transform: none;
+    }
+    #fitFile,
+    #fitOwner {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      width: 100%;
+      padding: 12px;
+    }
+    #fitFile::file-selector-button {
+      border: 0;
+      border-radius: 6px;
+      padding: 7px;
+      background: var(--subtle);
+      color: var(--accent);
+      margin-right: 10px;
+    }
+    #fitForm label {
+      font-size: 13px;
+      font-weight: 650;
+    }
+    #fitStatus progress {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    #fitStatus {
+      max-height: 10em;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+      line-height: 1.6;
+      color: var(--accent);
+      font-size: 13px;
+    }
+    #fitStatus:empty {
+      display: none;
+    }
+    #fitForm .primary {
+      background: var(--movement);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-weight: 700;
+      justify-content: center;
+    }
+    #fitButton {
+      justify-self: end;
+      padding: 10px;
+      gap: 7px;
+    }
+    #fitButton svg {
+      width: 17px;
+    }
+    @container dashboard (max-width:999px) {
+      .head:has(#fitButton) {
+        gap: 12px;
+      }
+      #fitButton {
+        margin-left: auto;
+      }
+    }
     .trainingBar {
       display: flex;
       align-items: center;
@@ -1949,18 +2031,10 @@
         grid-template-columns: 1fr minmax(390px, 46%) 1fr;
       }
     }
-    @container dashboard (max-width: 1450px) {
-      nav {
-        gap: 12px;
-      }
-      nav button {
-        font-size: 13px;
-      }
-      #period .seg button {
-        padding: 0 8px;
-      }
-    }
-    @container dashboard (max-width: 1290px) {
+    nav { gap: 12px; }
+    nav button { font-size: 13px; }
+    #period .seg button { padding: 0 8px; }
+    @container dashboard (max-width: 1440px) {
       .wrap {
         flex-wrap: wrap;
         gap: 0 12px;
@@ -2230,6 +2304,74 @@
       margin-left: 0;
     }
 
+    #swimView #routeCard:not(.expanded) .track {
+      height: 255px;
+    }
+    #swimView #routeCard {
+      grid-column: auto;
+      min-width: 0;
+    }
+    #swimMode {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    #swimMode select {
+      max-width: 100%;
+      padding: 7px;
+      color: var(--fg);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    #swimMode .seg button {
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+    .recoveryTitle { flex-wrap:wrap;gap:12px;margin:6px 0 16px}
+    .recoveryTitle h2 {margin:0;font-size:18px}
+    .recoveryTimeline {display:grid;grid-template-columns:52px 1fr;gap:9px;margin:22px 0 0;color:var(--muted);font-size:11px;cursor:crosshair;font-variant-numeric:tabular-nums}
+    .recoveryTimeline svg {overflow:hidden;margin-bottom:10px}
+    .timeLabels {position:relative}
+    .timeLabels span {position:absolute;right:0;transform:translateY(-50%)}
+    .bandRow {display:grid;grid-template-columns:minmax(72px,23%) minmax(0,1fr) 48px 45px;gap:6px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums;padding:4px 0}
+    .bandRow span {overflow-wrap:anywhere}
+    .bandRow b,.bandRow span:last-child,.bandRow span:nth-child(3){text-align:right}
+    .bandRow span:last-child,.bandHead {color:var(--muted)}
+    .bandHead {margin:15px 0 6px;font-size:11px;line-height:1.35}
+    @container dashboard (min-width:1441px) {
+      nav {gap:10px}
+      nav button {gap:5px}
+    }
+    #routeMetric[hidden],.paceKey[hidden] {display:none}
+    .sensorBins {
+      display:grid;
+      grid-template-columns: auto 1fr;
+      gap:10px;
+      margin-top:20px;
+      font-size:11px;
+      color:var(--muted);
+      font-variant-numeric:tabular-nums;
+      cursor:crosshair;
+    }
+    .binGraph {min-width:0}
+    .binGraph svg {overflow:hidden;margin-bottom:8px}
+    .binScale {height:172px;margin-top:-6px;display:flex;flex-direction:column;justify-content:space-between;text-align:right}
+    .insightNote {color:var(--muted);font-size:12px;margin-top:12px;line-height:1.55;font-variant-numeric:tabular-nums}
+    .insightNote b {color:var(--fg);font-weight:600}
+    #distributions .row,.recoveryCard .row {flex-wrap:wrap;gap:7px}
+    #distributions[hidden]{display:none}
+    #routeMetric, .insightSelect {
+      background:var(--surface);
+      color:var(--fg);
+      font-size:13px;
+      border:1px solid var(--line);
+      padding:6px 8px;
+      max-width:100%;
+      border-radius:7px;
+    }
     #routeCard > .row {
       flex-wrap: wrap;
       gap: 8px;
@@ -3676,6 +3818,13 @@
               <option value="speed">Speed</option>
             </select></label
           >
+          <label
+            >Adaptive smoothing<input type="checkbox" name="smoothing"
+          /></label>
+          <p>
+            Dense sensor lines are averaged for display. Zoom in to see raw
+            readings. Hover values and statistics always use original samples.
+          </p>
           <label>Average lines<input type="checkbox" name="means" /></label>
           <label>Heart rate bands<input type="checkbox" name="zones" /></label>
         </section>
@@ -3692,7 +3841,11 @@
               <option value="satellite">Satellite</option>
             </select></label
           ><label
-            >Color route by pace<input type="checkbox" name="gradient" /></label
+            >Route colour<select name="routeMetric">
+<option value="solid">Solid</option><option value="pace">Pace</option><option value="speed">Speed</option>
+<option value="heartrate">Heart rate</option><option value="power">Power</option>
+<option value="cadence">Cadence</option><option value="altitude">Elevation</option><option value="temperature">Temperature</option>
+</select></label
           ><label>Show maps<input type="checkbox" name="maps" /></label>
           <p>
             Street and satellite maps load imagery from external providers. Turn
@@ -4201,6 +4354,38 @@ SOFTWARE.
       </div>
     </form>
   </dialog>
+  <dialog id="fitDialog" aria-labelledby="fitTitle">
+    <form id="fitForm">
+      <div class="row">
+        <h2 id="fitTitle">Import FIT</h2>
+        <button
+          class="chip"
+          type="button"
+          aria-label="Close import"
+          id="closeFit"
+        >
+          ✕
+        </button>
+      </div>
+      <p>
+        Choose one or more uncompressed FIT files from the same athlete.
+        Up to 16 MB and 24 hours per file.
+      </p>
+      <input id="fitFile" type="file" accept=".fit" multiple required />
+      <label for="fitOwner">Whose activities are these?</label>
+      <select id="fitOwner">
+        <option value="guest">Guest athlete</option>
+        <option value="me">My activities</option>
+      </select>
+      <p id="fitHint"></p>
+      <p>
+        Anyone with dashboard access can view the activity, including recorded
+        GPS locations.
+      </p>
+      <div id="fitStatus" role="status"></div>
+      <button class="primary" type="submit">Import files</button>
+    </form>
+  </dialog>
   <main>
     <div class="head"></div>
     <div id="view"></div>
@@ -4209,6 +4394,9 @@ SOFTWARE.
     </footer>
   </main>
   <div class="tip" hidden></div>
+  <script src="/swim.js"></script>
+  <script src="/performance.js"></script>
+  <script src="/insights.js"></script>
   <script>
     const $ = (s) => document.querySelector(s),
       forest = "var(--movement)",
@@ -4224,8 +4412,10 @@ SOFTWARE.
       Overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
       Day: "M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
       Sleep: "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
+      Recovery: "M3 11a9 9 0 1 1 3 8M3 4v7h7m-2 2h2l2-4 2 7 2-3h2",
       Training: "M3 18h3V9H3zm8 0h3V3h-3zm8 0h3V6h-3z",
       Activities: "M2 19 9 6l4 7 3-5 6 11ZM7 10l2 2 2-2",
+      Performance: "M3 18h18M4 13l5-6 4 5 7-9m-6 0h6v6",
       Trends: "M3 17l6-6 4 4 8-10m-7 0h7v7",
       steps:
         "M7 3c-3 0-4 5-3 9h6c1-5 0-9-3-9ZM4 15h6c0 5-6 5-6 0ZM17 6c-3 0-4 5-3 9h6c1-5 0-9-3-9Zm-3 12h6c0 5-6 5-6 0Z",
@@ -4250,8 +4440,10 @@ SOFTWARE.
         "Overview",
         "Day",
         "Sleep",
+        "Recovery",
         "Training",
         "Activities",
+        "Performance",
         "Trends",
       ],
       esc = (v) =>
@@ -4274,8 +4466,9 @@ SOFTWARE.
       scope: "activity",
       speed: "pace",
       means: true,
+      smoothing: true,
       units: "metric",
-      gradient: true,
+      routeMetric: "pace",
       maps: true,
       mapStyle: "street",
       zones: true,
@@ -4283,6 +4476,8 @@ SOFTWARE.
     let prefs = { ...defaults };
     try {
       Object.assign(prefs, JSON.parse(localStorage.getItem("garmin-prefs")));
+      if (prefs.gradient === false) prefs.routeMetric = "solid";
+      delete prefs.gradient;
       new Intl.DateTimeFormat("en", { timeZone: prefs.zone });
     } catch {
       prefs = { ...defaults };
@@ -5666,6 +5861,11 @@ SOFTWARE.
         );
         busy.remove();
         if (controller.signal.aborted) return;
+        if (data.limited)
+          chatEntry(
+            "small",
+            "Local query limit reached. This answer may cover only part of the requested data.",
+          );
         const reply = chatEntry("div", data.answer, "answer");
         if (window.marked && window.DOMPurify) {
           try {
@@ -6920,6 +7120,7 @@ SOFTWARE.
       if (shared) {
         const [a, b] = zoomRange || fullRange;
         $("#window").textContent = elapsed(a) + " – " + elapsed(b);
+        if (!comparison) $("#distributions")?.redraw(zoomRange);
         $("#resetZoom").disabled = !zoomRange;
         $("#kmh").classList.toggle("on", showSpeed);
         $("#tempo").classList.toggle("on", !showSpeed);
@@ -7299,8 +7500,40 @@ SOFTWARE.
           const cumulative = stepChart && points === series[1][2];
           const top = cumulative ? totalMax : max;
           const origin = stepChart && all.length > 1 ? a - 7.5 * 60000 : a;
+          const smooth =
+            prefs.smoothing &&
+            !bars &&
+            !lap &&
+            !stage &&
+            ((shared &&
+              (spec.velocity ||
+                [
+                  "speed",
+                  "heartrate",
+                  "cadence",
+                  "DoubleCadence",
+                  "power",
+                  "altitude",
+                  "StrideLength",
+                  "VerticalOscillation",
+                  "VerticalRatio",
+                  "GroundContactTime",
+                  "GradeAdjustedSpeed",
+                ].includes(spec.metric))) ||
+              ((page === "Day" || page === "Sleep") &&
+                ["bpm", "br/min", "ms"].includes(unit) &&
+                span <= 2 * D));
+          const display = smooth
+            ? adaptiveSeries(
+                points,
+                W,
+                span,
+                shared && !!distanceAxis ? false : true,
+                unit === units.pace,
+              )
+            : points;
           let p = shape(
-            points,
+            display,
             W,
             H,
             min,
@@ -7702,7 +7935,7 @@ SOFTWARE.
       const n = a.filter(validPosition).length;
       if (!n)
         return '<article><h3>Route</h3><div class="empty">No location samples</div></article>';
-      return `<article id="routeCard"><div class="row"><h3>Route</h3><small>${fmt(n)} GPS points</small><div class="mapSwitch" role="group" aria-label="Map style"><button id="street">Street</button><button id="satellite">Satellite</button></div><button class="chip" id="tiles" title="Show or hide map">Hide map</button></div>
+      return `<article id="routeCard"><div class="row"><h3>Route</h3><small>${fmt(n)} GPS points</small><select id="routeMetric" aria-label="Route colour" title="Colour route by"></select><div class="mapSwitch" role="group" aria-label="Map style"><button id="street">Street</button><button id="satellite">Satellite</button></div><button class="chip" id="tiles" title="Show or hide map">Hide map</button></div>
  <div class="track" role="region" aria-label="Activity route" tabindex="0">
  <div class="tiles"></div>
  <svg aria-label="GPS route with start and finish" role="img"><path id="trace" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -7735,7 +7968,7 @@ SOFTWARE.
         });
       return library;
     }
-    function initMap(rows, other, shift = 0) {
+    function initMap(rows, other, shift = 0, swimming = false) {
       mapObserver?.disconnect();
       disposeMap();
       movePin = () => {};
@@ -7827,67 +8060,7 @@ SOFTWARE.
       const stats = routeStats(gps),
         statsB = routeStats(gpsB),
         { speeds } = stats;
-      const palette = [
-        "#3756ce",
-        "#1976d4",
-        "#008fbc",
-        "#009d84",
-        "#d49405",
-        "#ef9c0a",
-        "#f66c16",
-        "#f54613",
-        "#cb124e",
-      ];
-      const smoothed = speeds.map((_, i) => {
-        let sum = 0,
-          count = 0;
-        for (
-          let j = Math.max(i - 4, 0);
-          j <= Math.min(i + 4, speeds.length - 1);
-          j++
-        ) {
-          if (Math.abs(gps[j].t - gps[i].t) <= 5000) {
-            sum += speeds[j];
-            count++;
-          }
-        }
-        return sum / count;
-      });
-      const moving = smoothed.filter((v) => v > 0.5).sort((a, b) => a - b);
-      const slow = moving[Math.floor(moving.length * 0.1)],
-        fast = moving[Math.floor(moving.length * 0.9)];
-      const bins = smoothed.map((v) =>
-        Math.max(
-          0,
-          Math.min(
-            palette.length - 1,
-            Math.round(((v - slow) / (fast - slow)) * (palette.length - 1)),
-          ),
-        ),
-      );
-      const gradient = !other && prefs.gradient && fast - slow > 0.03;
-      const paths = [];
-      if (gradient) {
-        const ink = el.querySelector("#ink");
-        ink.setAttribute("visibility", "hidden");
-        for (const color of palette) {
-          const path = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "path",
-          );
-          path.setAttribute("fill", "none");
-          path.setAttribute("stroke", color);
-          path.setAttribute("stroke-width", "4");
-          path.setAttribute("stroke-linecap", "round");
-          path.setAttribute("stroke-linejoin", "round");
-          ink.before(path);
-          paths.push(path);
-        }
-        el.insertAdjacentHTML(
-          "beforeend",
-          '<div class="paceKey">Slower<i></i>Faster</div>',
-        );
-      }
+      const colouring = routeColour(el, gps, speeds, swimming, other, drawMap);
       let pixels = [],
         pixelsB = [];
       const pin = document.createElementNS(
@@ -8053,8 +8226,9 @@ SOFTWARE.
         );
         const d = coords.length ? "M" + coords.join("L") : "";
         el.querySelector("#trace").setAttribute("d", d);
-        if (gradient) {
-          const pieces = palette.map(() => "");
+        if (colouring.bins) {
+          const {bins,paths} = colouring;
+          const pieces = paths.map(() => "");
           for (let i = 1; i < coords.length; i++) {
             const bin = bins[i];
             if (i === 1 || bin !== bins[i - 1])
@@ -8283,16 +8457,21 @@ SOFTWARE.
             return (
               title +
               (speed > 0.1
-                ? showSpeed
-                  ? fmt(speed * units.factor, 1) + " " + units.speed
-                  : paceText(units.length / speed / 60) + " " + units.pace
+                ? swimming
+                  ? paceText((units.imperial ? 91.44 : 100) / speed / 60) +
+                    (units.imperial ? " / 100 yd" : " / 100 m")
+                  : showSpeed
+                    ? fmt(speed * units.factor, 1) + " " + units.speed
+                    : paceText(units.length / speed / 60) + " " + units.pace
                 : "Stopped") +
               "</b>" +
-              fmt(stats.meters[i] / units.length, 1) +
-              " " +
-              units.distance +
+              (swimming
+                ? swimDistance(stats.meters[i])
+                : fmt(stats.meters[i] / units.length, 1) +
+                  " " +
+                  units.distance) +
               " · " +
-              (p.heartrate > 0 ? fmt(p.heartrate) + " bpm" : "— bpm")
+              (p.heartrate > 0 ? fmt(p.heartrate) + " bpm" : "— bpm") + colouring.reading(i)
             );
           }
           tip.innerHTML =
@@ -9195,6 +9374,8 @@ SOFTWARE.
       if (kind === "row") return paceText(500 / speed / 60) + " min/500 m";
       return paceText(units.length / speed / 60) + " " + units.pace;
     }
+    const swimDistance = (m) =>
+      fmt(m / (units.imperial ? 0.9144 : 1)) + (units.imperial ? " yd" : " m");
     function workoutRow(x) {
       const name = esc(x.activityname || x.activitytype || "Activity"),
         pace = averagePace(x);
@@ -9207,7 +9388,9 @@ SOFTWARE.
         clock(x.t) +
         "</small></span><b>" +
         (x.distance > 0
-          ? fmt(x.distance / units.length, 2) + " " + units.distance
+          ? averageKind(x) === "swim"
+            ? swimDistance(x.distance)
+            : fmt(x.distance / units.length, 2) + " " + units.distance
           : duration(x.elapsedduration)) +
         (pace ? "<small>Avg " + pace + "</small>" : "") +
         "</b>"
@@ -9316,6 +9499,8 @@ SOFTWARE.
             data?.zoneLimits,
           ),
         );
+        if ($("#sessionEffort")) $("#sessionEffort").hidden = !!x;
+        if ($("#distributions")) $("#distributions").hidden = !!x;
         if (x) routeGrid.before(tools);
         else routeGrid.after(tools);
       }
@@ -9474,7 +9659,7 @@ SOFTWARE.
         note.textContent = "Loading activities…";
         try {
           const all = (
-            await request("activities?start=0")
+            await request("activities?start=0&guests=1")
           ).activitysummary.filter(
             (x) =>
               x.activityid &&
@@ -9657,6 +9842,192 @@ SOFTWARE.
         load();
       };
     }
+    const fitDialog = $("#fitDialog"),
+      fitForm = $("#fitForm"),
+      fitOwner = $("#fitOwner"),
+      fitStatus = $("#fitStatus");
+    $("#closeFit").onclick = () => fitDialog.close();
+    fitOwner.onchange = () => {
+      $("#fitHint").textContent =
+        fitOwner.value === "guest"
+          ? "Saved separately on this server. Available in Activities and Compare. Excluded from personal statistics and AI."
+          : "Saved in your personal database and included in trends, performance and AI. Existing workouts with the same start time are skipped.";
+    };
+    fitForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const picker = $("#fitFile"),
+        files = Array.from(picker.files),
+        submit = fitForm.querySelector("[type=submit]"),
+        close = $("#closeFit"),
+        owner = fitOwner.value;
+      if (!files.length || submit.disabled) return;
+      let first, added = 0, skipped = 0, stop = false;
+      const errors = [];
+      const cancel = (event) => {
+        event.preventDefault();
+        stop = true;
+        close.textContent = "Stopping…";
+      };
+      const progress = document.createElement("progress");
+      progress.max = files.length;
+      progress.value = 0;
+      progress.setAttribute("aria-label", "Processed files");
+      const label = document.createElement("div");
+      fitStatus.replaceChildren(label, progress);
+      submit.disabled = picker.disabled = fitOwner.disabled = true;
+      close.textContent = "Stop";
+      close.setAttribute("aria-label", "Stop after current file");
+      const restore = close.onclick;
+      close.onclick = fitDialog.oncancel = cancel;
+      try {
+        for (const f of files) {
+          if (stop) break;
+          label.textContent = `Reading ${progress.value + 1} of ${files.length} · ${f.name}`;
+          try {
+            if (f.size > 16 * 1024 * 1024 || !f.name.toLowerCase().endsWith(".fit"))
+              throw Error("Choose a .fit file of up to 16 MB.");
+            const r = await fetch("/api/import-fit?owner=" + owner, {
+              method: "POST",
+              headers: { "X-Garmin-Setup": "1", "Content-Type": "application/octet-stream" },
+              body: f,
+            });
+            if (!r.ok) throw Error(r.status === 409
+              ? "Another import is running. Please retry."
+              : "Import failed. Check the file and try again.");
+            const info = await r.json();
+            if (info.error) throw Error(info.error);
+            if (!first || (!added && !info.duplicate)) first = info.id;
+            if (info.duplicate) skipped++;
+            else added++;
+          } catch (err) {
+            errors.push(f.name + " · " + err.message);
+          }
+          progress.value++;
+        }
+        const report = [
+          added + " imported",
+          skipped + " already saved",
+          errors.length && errors.length + " failed",
+          stop && progress.value < files.length && (files.length - progress.value) + " remaining",
+        ].filter(Boolean).join(" · ");
+        fitStatus.textContent = [report, ...errors].join("\n");
+        if (!first) return;
+        cache = {};
+        if (!errors.length && !stop) fitDialog.close();
+        if (page !== "Activities") return;
+        selected = first;
+        trainingType = "";
+        swimMode = null;
+        await load(true);
+        if (page === "Activities" && selected === first && $(".head p"))
+          $(".head p").textContent = report;
+      } finally {
+        close.onclick = restore;
+        close.textContent = "✕";
+        close.setAttribute("aria-label", "Close import");
+        fitDialog.oncancel = null;
+        submit.disabled = picker.disabled = fitOwner.disabled = false;
+      }
+    };
+    let swimMode, disposeSwim, disposePerformance;
+    async function refreshSwim(act) {
+      const result = await fetch("/history", {
+        method: "POST",
+        headers: { "X-Garmin-Setup": "1", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "swim",
+          id: String(act.activityid),
+          t: act.t,
+        }),
+      });
+      if (result.status === 409)
+        return "Enable polling and wait for any active import to finish.";
+      if (!result.ok) throw Error();
+      const host = $("#swimView");
+      for (let attempt = 0; attempt < 15 && host?.isConnected; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        const info = await (
+          await fetch("/connection", { cache: "no-store" })
+        ).json();
+        if (info.progress?.swim !== String(act.activityid)) break;
+        if (info.progress.phase === "complete") {
+          if (!info.progress.activities)
+            return "Garmin returned no laps. Try again later.";
+          if (host.isConnected) await load(true);
+          return "";
+        }
+      }
+      refreshSync();
+      return "Queued. Check Sync in Config, then refresh.";
+    }
+    function swimControls(act, r, swap) {
+      const single = averageKind(act) === "swim";
+      const multi = /multi_?sport|triathlon/.test(act.activitytype);
+      const legs = multi
+        ? r.activitylap.filter((l) => l.distance > 0 && l.elapsed_time > 0)
+        : [];
+      if (!single && !legs.length) {
+        swimMode = null;
+        return;
+      }
+      if (swimMode?.id !== act.activityid || swap)
+        swimMode = { id: act.activityid, active: single && !swap, leg: 0 };
+      const controls = document.createElement("div");
+      controls.id = "swimMode";
+      const seg = document.createElement("div");
+      seg.className = "seg";
+      controls.append(seg);
+      function setMode(active) {
+        swimMode.active = active;
+        return load();
+      }
+      for (const active of [true, false]) {
+        const b = document.createElement("button");
+        b.textContent = active
+          ? single
+            ? "Swim details"
+            : "View lap as swim"
+          : "Standard";
+        b.setAttribute("aria-pressed", active === swimMode.active);
+        b.classList.toggle("on", active === swimMode.active);
+        b.onclick = () => setMode(active);
+        seg.append(b);
+      }
+      if (legs.length) {
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "Lap to view as a swim");
+        legs.forEach((l, i) =>
+          select.add(
+            new Option(
+              "Lap " + (l.index || i + 1) + " · " + swimDistance(l.distance),
+              i,
+            ),
+          ),
+        );
+        if (!legs[swimMode.leg]) swimMode.leg = 0;
+        select.selectedIndex = swimMode.leg;
+        select.onchange = () => {
+          swimMode.leg = select.selectedIndex;
+          setMode(true);
+        };
+        controls.append(select);
+      }
+      return {
+        controls,
+        session: swimMode.active
+          ? swimSession(act, r, units.imperial, legs[swimMode.leg])
+          : null,
+        compare: async () => {
+          await setMode(false);
+          if ($("#activityTools") && selected === act.activityid)
+            $("#compare")?.click();
+        },
+        refresh:
+          single && /^\d+$/.test(act.activityid)
+            ? () => refreshSwim(act)
+            : null,
+      };
+    }
     async function load(reset = false, swap = null) {
       closePicker();
       const version = ++seq;
@@ -9684,7 +10055,9 @@ SOFTWARE.
         end = midnight(iso(start + 36 * 3600000)),
         isSleep = page === "Sleep",
         isDay = page == "Day" || isSleep,
-        days = page === "Trends" ? trendDays : generalDays,
+        days = ["Trends", "Performance", "Recovery"].includes(page)
+          ? trendDays
+          : generalDays,
         span = isDay ? 1 : days;
       let range =
         '<div class="seg">' +
@@ -9724,6 +10097,8 @@ SOFTWARE.
           Sleep: "Sleep & recovery",
           Training: "Training",
           Trends: "Long-term trends",
+          Recovery: "Recovery",
+          Performance: "Performance",
         }[page] +
         "</h1><p>" +
         (page === "Activities"
@@ -9736,6 +10111,20 @@ SOFTWARE.
                 " – " +
                 date(now, { day: "numeric", month: "long", year: "numeric" })) +
         "</p></div>";
+      if (page === "Activities") {
+        const b = document.createElement("button");
+        b.id = "fitButton";
+        b.className = "chip";
+        b.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-6 6 6-6 6 6M4 15v6h16v-6"/></svg>Import FIT';
+        b.onclick = () => {
+          fitForm.reset();
+          fitStatus.textContent = "";
+          fitOwner.onchange();
+          fitDialog.showModal();
+        };
+        $(".head").append(b);
+      }
       syncAppearance();
       $("#period").innerHTML =
         range +
@@ -9749,6 +10138,39 @@ SOFTWARE.
       try {
         let from = midnight(iso(start + 12 * 3600000 - (span - 1) * D)),
           overviewEnd = end;
+        disposePerformance?.();
+        disposePerformance = null;
+        if (page === "Performance") {
+          const results = await request("activities?start=0&predictions=1");
+          if (version !== seq) return;
+          renderSync(results.status || {});
+          if (results.status?.login && !dismissed && !box.open)
+            showConnection();
+          disposeSwim?.();
+          disposeSwim = null;
+          clearShared();
+          plotGroup = [];
+          charts = [];
+          comparison = distanceAxis = zoomRange = null;
+          $("#view").innerHTML = '<div id="performance"></div>';
+          initMap([]);
+          disposePerformance = performancePage(
+            $("#performance"),
+            results.activitysummary,
+            days === 3650 ? 0 : from,
+            end,
+            (id) => {
+              selected = id;
+              page = "Activities";
+              offset = 0;
+              history.replaceState(null, "", "#Activities");
+              scrollTo(0, 0);
+              load();
+            },
+            results.racepredictions,
+          );
+          return;
+        }
         if (isSleep) {
           const selectedDay = Date.parse(day) / D,
             today = calendarDay(now);
@@ -9779,7 +10201,7 @@ SOFTWARE.
         let [o, d] = await Promise.all([
           request(
             "overview?start=" +
-              from +
+              (page === "Recovery" ? Math.max(0,from - 2*D) : from) +
               "&end=" +
               overviewEnd +
               (isSleep ? "&sleep=1" : ""),
@@ -9797,7 +10219,7 @@ SOFTWARE.
 
         const rows =
           page === "Activities"
-            ? (await request("activities?start=0")).activitysummary
+            ? (await request("activities?start=0&guests=1")).activitysummary
             : o.activitysummary;
         if (version !== seq) return;
         let acts = rows.filter((x) => x.elapsedduration > 0).reverse(),
@@ -9837,7 +10259,44 @@ SOFTWARE.
         if (state?.login && !dismissed && !box.open) showConnection();
         charts = [];
         uid = 0;
-        $("#view").innerHTML = selector + render(o, d, r, acts, act);
+        disposeSwim?.();
+        disposeSwim = null;
+        const swim = selector ? swimControls(act, r, swap) : null;
+        const session = swim?.session;
+        if (session) {
+          comparison = distanceAxis = zoomRange = null;
+          clearShared();
+          plotGroup = [];
+          $("#view").innerHTML = selector + '<div id="swimView"></div>';
+          $(".head").insertBefore($(".trainingBar"), $("#fitButton"));
+          const host = $("#swimView");
+          host.before(swim.controls);
+          if (averageKind(act) === "swim" && session.pace > 0) {
+            const label = $("#activity summary b small");
+            if (label)
+              label.textContent =
+                (session.pool && session.active ? "Swim " : "Elapsed ") +
+                paceText(session.pace / 60) +
+                (units.imperial ? " / 100 yd" : " / 100 m");
+          }
+          bindTraining(acts, act);
+          $("#compare").onclick = swim.compare;
+          if (!session.pool && session.points.some(validPosition))
+            host.innerHTML = route(session.points);
+          disposeSwim = mountSwim(
+            host,
+            session,
+            (t) => movePin(t),
+            swim.refresh,
+          );
+          initMap(session.points, null, 0, true);
+          addDistributions(session.points, r.zoneLimits, true);
+          return;
+        }
+        const recovery = page === "Recovery" ? recoveryView(o,from,end) : null;
+        $("#view").innerHTML = recovery ? recovery.html : selector + render(o, d, r, acts, act);
+        recovery?.bind();
+        if (swim) $("#comparison").after(swim.controls);
         if (page === "Training") {
           // Both training and race predictions are stored at UTC midnight.
           const lastDay = Date.parse(day);
@@ -9897,7 +10356,7 @@ SOFTWARE.
         if (comparison) zoomRange = null;
         comparison = null;
         if ($("#activity")) {
-          $(".head").append($(".trainingBar"));
+          $(".head").insertBefore($(".trainingBar"), $("#fitButton"));
           if ($("#zoneSwitch"))
             $("#zoneSwitch").onclick = (e) => {
               showZones = !showZones;
@@ -9908,6 +10367,11 @@ SOFTWARE.
               draw();
             };
           bindTraining(acts, act);
+          const effort = document.createElement("div");
+          effort.id = "sessionEffort";
+          $("#hrCard")?.parentElement.after(effort);
+          activityEffort(effort, act, r.activitygps);
+          addDistributions(r.activitygps, r.zoneLimits);
           setupCompare(act, r, swap);
           if (comparison) return;
         }
@@ -10401,7 +10865,8 @@ SOFTWARE.
       if (b.id === "resetZoom") return updateRange(null);
       if (b.id == "reload") return load(true);
       if (b.dataset.days) {
-        if (page === "Trends") trendDays = +b.dataset.days;
+        if (["Trends", "Performance", "Recovery"].includes(page))
+          trendDays = +b.dataset.days;
         else generalDays = +b.dataset.days;
         return load();
       }
@@ -10430,7 +10895,9 @@ SOFTWARE.
         !document.hidden &&
         picker.hidden &&
         !$(".expanded") &&
-        !$("#activityTools")
+        !$("#activityTools") &&
+        !$("#swimView") &&
+        !$("#performance")
       )
         load(true);
     }, 300000);
